@@ -53,13 +53,6 @@ section closed 2026-07-07 with nothing open.
   Pairs with a writing-time rule in the consumer's router (the journal charter narrowed to
   findings that affect the design or how it is built and checked), cheaper than any sweep.
   Deferred by the owner: a diversion from the consumer's design work.
-- **The three HDL split indexes take written lines** (queued 2026-11-10 by
-  `split-index-written-lines`; consumer work from an HDL session, after the owner releases
-  `E:\Projects\HDL\Projects\AtmlBoards`, where another change was being applied that day):
-  the ATML umbrella's `DOMAIN.md` and `ROADMAP.md` and the Arty's `ARCHITECTURE.md` still
-  carry first-sentence extracts, which the script cannot tell from a written line. For each,
-  write every part's line in the index (what the part holds, in its own terms), then
-  `split_doc.py --reindex` checks the lines and `--check` confirms the index is current.
 - **Deferred until a second skill family onboards** (decided 2026-07-10: flat `skills/` stays):
   restructure into per-family dirs (`skills/docs-architecture/…`) — requires deploy.sh
   two-level glob + prune re-verify, README/CLAUDE/ARCHITECTURE link updates, one commit.

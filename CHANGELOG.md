@@ -5,6 +5,14 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-11-11: **The three HDL split indexes carry written lines** (consumer adoption after
+  `split-index-written-lines`; no skill text or script changed). The ATML umbrella's
+  `DOMAIN.md` (5 parts) and `ROADMAP.md` (4) and the Arty's `ARCHITECTURE.md` (7) had
+  first-sentence extracts; each part's line is now written from the part's own headings and
+  terms and set with `split_doc.py --reindex --lines`, which also refreshed the sizes
+  (the umbrella's `ROADMAP/next-in-order.md` 46.4 KB to 67.5 KB). The cap of 320 refused
+  three lines by one to three characters on the first run; `--check` passes on all three.
+  No split on the machine carries an extract now.
 - 2026-11-10: **The main specs pass strict validation** (change `main-specs-strict-clean`;
   record `docs/2026-11-10 - main-specs-strict-clean.md`). `openspec validate --specs --strict`
   failed four of the five main specs: 26 requirements past 500 characters and two placeholder
