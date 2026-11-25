@@ -5,6 +5,19 @@ observations that don't warrant a standalone dated note. Newest at the top. Subs
 records go to `docs/YYYY-MM-DD - <name>.md` (older ones keep `YYYY-MM-DD-<slug>.md`;
 existing example: the 2026-06-29 audit worker-model benchmark).
 
+- 2026-11-25: **OpenSpec 2.2's `openspec` router does not take "what's next?" from
+  whats-next** (no change; a selection RED with no fail). CLI 2.2.0 installs a router skill
+  in every OpenSpec repo, its description claiming "where a change stands or what to do
+  next", which read as an overlap with whats-next's triggers. Three fresh reps (Opus 5.5,
+  medium effort) judged six messages against an OpenSpec project's full skill listing: all
+  three sent "what's next?", "what should I work on next?", "where do things stand?" and
+  "let's plan this session" to whats-next, and both messages naming a change to the
+  router; its "a change" scopes it. A precedence clause for whats-next's description was
+  drafted and not written: no failing test. If a flip ever shows, that description is the
+  only lever, since `openspec update` regenerates the router's text and its profile always
+  installs it. Margins were thin on the two bare questions (confidence 2 to 4 of 5), and
+  three reps cannot see a rare flip. Disclosed: each rep's own context carried the
+  session's real listing, which matched the RED arm.
 - 2026-11-10: **A retrieval question is single-part only if no other part lets a reader
   derive its answer** (record `docs/2026-11-10 - split-index-written-lines-red-green.md`).
   The questions were checked by grepping each answer string over the parts, and all
