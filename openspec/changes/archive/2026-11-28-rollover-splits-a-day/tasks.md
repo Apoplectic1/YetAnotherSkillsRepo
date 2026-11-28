@@ -45,5 +45,5 @@
 - [x] 4.1 `CHANGELOG.md` entry, ROADMAP digest and the consumer line (the seven HDL notes), the
   standing-truth answer in the ship commit; verify `openspec validate rollover-splits-a-day
   --strict`
-- [ ] 4.2 Archive (`--yes`, judged by the output text), fast-forward `main`, `deploy.sh`, the
+- [x] 4.2 Archive (`--yes`, judged by the output text), fast-forward `main`, `deploy.sh`, the
   deployed scripts identical to the source
