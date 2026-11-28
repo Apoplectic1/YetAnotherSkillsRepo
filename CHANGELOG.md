@@ -5,6 +5,17 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-11-28: **`journal_index.py` indexes a day split into lettered files** (a fix, no
+  skill text changed). A journal whose project rule splits one day at entry boundaries names
+  the files by the day and a letter (`2026-11-15a.md`); the indexer matched `YYYY-MM-DD.md`
+  alone, so it dropped every lettered file from the `INDEX.md` it wrote, against the
+  requirement that the index lists every rolled entry. Found in TxnContractLibrary's setup
+  run, whose index had carried those sections by hand. It now takes `YYYY-MM-DD[a-z].md`
+  as well, in date order. The fixture gains a day split in two files (`2026-10-06a.md`,
+  `2026-10-06b.md`): the old script indexes one file of three, the fixed one all three, the
+  fixture's first section byte for byte. The portfolio regression (every HDL index
+  regenerated on copies, old against new): no line changes anywhere but TxnContractLibrary's
+  NOTEBOOK index, which gains its five lettered files.
 - 2026-11-11: **The three HDL split indexes carry written lines** (consumer adoption after
   `split-index-written-lines`; no skill text or script changed). The ATML umbrella's
   `DOMAIN.md` (5 parts) and `ROADMAP.md` (4) and the Arty's `ARCHITECTURE.md` (7) had

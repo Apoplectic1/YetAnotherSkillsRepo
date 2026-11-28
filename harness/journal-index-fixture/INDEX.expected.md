@@ -18,3 +18,12 @@
 - 2026-10-04
   - E5: a bold lead long enough to pass the index's title limit, the way a real entry does when its first ...
   - E6 (no terminal period)
+
+## `2026-10-06a.md`: 2026-10-06 to 2026-10-06 (0.4 KB)
+
+- 2026-10-06: the tide table's cache moved under the station's own directory
+- 2026-10-06 (afternoon): `plan.py`'s midnight window scored once
+
+## `2026-10-06b.md`: 2026-10-06 to 2026-10-06 (0.1 KB)
+
+- 2026-10-06 (evening): the export's header checked by the fixture test

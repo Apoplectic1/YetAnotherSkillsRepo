@@ -2,7 +2,8 @@
 
 python journal_index.py <path to the overflow directory, e.g. NOTEBOOK/>
 
-One section per rolled file (its date span and size), one line per entry (its title as
+One section per rolled file (`YYYY-MM-DD.md`, or `YYYY-MM-DDa.md` and on for a day split at
+entry boundaries: its date span and size), one line per entry (its title as
 written; a dated sub-heading indented under its entry). The rolled files never change, so
 regenerating the index at each rollover leaves every existing line as it was. Entry forms
 recognized: a `## YYYY-MM-DD ...` heading, or a top-level `- YYYY-MM-DD ...` /
@@ -56,7 +57,10 @@ def entry_lines(text):
 def write_index(odir):
     odir = odir.rstrip('/\\')
     stem = os.path.basename(odir)
-    files = sorted(f for f in os.listdir(odir) if re.fullmatch(DATE + r'\.md', f))
+    # a rolled file is named by its first date, or by that date and a letter when one day
+    # was split at entry boundaries (2026-11-15a.md); '.' sorts before a letter, so the
+    # files stay in date order
+    files = sorted(f for f in os.listdir(odir) if re.fullmatch(DATE + r'[a-z]?\.md', f))
     if not files:
         sys.exit(f'{odir}: no rolled files')
     out = [f"# {stem} index (the rolled-over periods)\n\n",

@@ -47,7 +47,9 @@ must never be audited, graduated, or edited as if they were this repo's docs.
 - `journal-index-fixture/` (2026-10-12, `rolled-index-titled-entries`): one rolled TidePool
   NOTEBOOK file in the bare-date form (`## 2026-10-01` over bold-lead bullets) and the
   `INDEX.expected.md` the maintain skill's `journal_index.py` must reproduce byte for byte
-  from a copy of its `NOTEBOOK/`. A script-level check, no subagent run.
+  from a copy of its `NOTEBOOK/`; since 2026-11-28 also a day split at entry boundaries into
+  two lettered files (`2026-10-06a.md`, `2026-10-06b.md`), which the index lists in date
+  order. A script-level check, no subagent run.
 - `catalog-tidepool.md` — the ground-truth catalog (planted items, expected RED/GREEN
   dispositions, must-nots). **Never place a copy inside the fixture tree** and never hand
   its path to a test agent — poisoned-fixture rule.
