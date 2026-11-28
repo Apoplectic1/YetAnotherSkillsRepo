@@ -5,6 +5,13 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-11-28: **The HDL journals' rollover notes state the split** (consumer adoption after
+  `rollover-splits-a-day`; no skill text or script changed). Nine live headers in seven
+  repositories said "its oldest whole days move" (EthernetLibrary, HlsLibrary,
+  TxnContractLibrary's CHANGELOG, the Arty's two, the ATML umbrella's two, the Gpu, the
+  KR260); each drops "whole" and gains the split in a sentence, one commit per repository, and
+  the new `rollover.py` reads every header as a note. The Gpu's note now names
+  `NOTEBOOK/INDEX.md`, without which the script refused that journal.
 - 2026-11-28: **A day too large for a file splits at entry boundaries** (change
   `rollover-splits-a-day`; record `docs/2026-11-28 - rollover-splits-a-day-red-green.md`).
   `rollover.py` rolled whole days only, so a journal whose newest day alone passes the budget

@@ -5,10 +5,6 @@
 section closed 2026-07-07 with nothing open.
 
 ## Open
-- **The HDL journals' rollover notes** (2026-11-28, consumer adoption after
-  `rollover-splits-a-day`; from HDL sessions, each repository from its own): the live headers
-  written by the script before the change say "its oldest whole days move"; each gains the
-  split in a sentence, one commit per repository. TxnContractLibrary's header already states it.
 - **Always-on pilot on the HDL tree** (2026-10-12, consumer adoption after `always-on-budget`;
   from HDL sessions, each repository from its own): HlsLibrary's router (39.9 KB, 397 lines:
   the 12.6 KB element maps to the class READMEs that already hold them, the 16.2 KB of HLS
