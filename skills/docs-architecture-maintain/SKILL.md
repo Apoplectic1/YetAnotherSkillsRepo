@@ -46,15 +46,18 @@ sweep's own judgment.
 ## The journal's size: roll over by date, never by judgment
 - **M17.** **Before the fan-out, roll over any journal past its budget** (`NOTEBOOK.md`,
   `CHANGELOG.md`; 40 KB by default; the sweep script marks them): `python rollover.py
-  <journal>` (a dry run first, then `--apply`) moves the oldest whole days into a directory
-  named for the file, one frozen file per period named by its first date, `INDEX.md` there
-  listing every rolled entry (`journal_index.py`); entries keep their text, a dated citation
-  resolves by grep over the file and the directory, and a line-anchored pointer
+  <journal>` (a dry run first, then `--apply`) moves the oldest days into a directory named
+  for the file, whole days together in frozen files named by their first date; a day too
+  large for a file splits at entry boundaries into files of its own named by the day and a
+  letter (`2026-03-14a.md`), and a newest day that large keeps its newest entries live.
+  `INDEX.md` there lists every rolled entry (`journal_index.py`); entries keep their text, a
+  dated citation resolves by grep over the file and the directory, and a line-anchored pointer
   (`NOTEBOOK.md:412`) breaks, so grep for those first. The rollover also runs on its own
   whenever a journal passes the budget.
 - **M18.** **Open threads never roll out unannounced.** The dry run lists the entries about
-  to roll; carry each still-open item (not closed by a later entry, tracked in no ROADMAP)
-  as one line into the live file's "Open threads (carried at a rollover)" section, naming
+  to roll; carry each still-open item (not closed by a later entry, tracked in no ROADMAP;
+  a later entry includes one that stays live, of the same day when a day splits) as one line
+  into the live file's "Open threads (carried at a rollover)" section, naming
   the rolled file, *then* apply. `whats-next` reads the live file only.
 - **M19.** **A rolled file is frozen** (the M11 treatment): a graduate from one takes
   `cross-ref` written in the reference doc, or `stub`; never M6 in place, never M7. The

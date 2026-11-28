@@ -5,6 +5,10 @@
 section closed 2026-07-07 with nothing open.
 
 ## Open
+- **The HDL journals' rollover notes** (2026-11-28, consumer adoption after
+  `rollover-splits-a-day`; from HDL sessions, each repository from its own): the live headers
+  written by the script before the change say "its oldest whole days move"; each gains the
+  split in a sentence, one commit per repository. TxnContractLibrary's header already states it.
 - **Always-on pilot on the HDL tree** (2026-10-12, consumer adoption after `always-on-budget`;
   from HDL sessions, each repository from its own): HlsLibrary's router (39.9 KB, 397 lines:
   the 12.6 KB element maps to the class READMEs that already hold them, the 16.2 KB of HLS
@@ -60,11 +64,11 @@ section closed 2026-07-07 with nothing open.
 
 ## Recently shipped
 
+- 2026-11-28: **A day too large for a file splits at entry boundaries** (change `rollover-splits-a-day`; lettered pieces, letters continued, the newest day's older entries rolled; M17, T1, M18; RED 2/2, GREEN 4/4 rolled)
 - 2026-11-28: **`journal_index.py` indexes a day split into lettered files** (`2026-11-15a.md`; a fix, the fixture gains a split day, no other index changes)
 - 2026-11-10: **The main specs pass strict validation** (change `main-specs-strict-clean`; one behavior per requirement, 58 to 115 plus two ADDED; the eleven status notes gone, their five rules kept; a clause check and six reader reps, one fix; strict 1/5 to 5/5, no skill text changed)
 - 2026-11-10: **The split index says what each part holds** (change `split-index-written-lines`; a written line per part, checked, kept by `--reindex`; `--check` run by the survey and the audit's scope; the reps pass, no skill text changed)
 - 2026-10-12: **Field fixes from the EP7314600 run: the scripts, not the text** (no change; three plan reps on a sensitive repository and the applies there; the scope seed states a convention once; twelve fixture outputs byte-exact on fresh copies)
-- 2026-10-12: **Tools over prose, MAINTAIN: `sweep.py`, and the text to its actions** (change `maintain-tools-first`; 10.7 KB to 8.7 KB; a regression GREEN, five families, nothing restored; the family 38.7 KB to 29.3 KB over the day)
 
 The full history, every shipped unit as a dated entry, is `CHANGELOG.md` (newest
 first).

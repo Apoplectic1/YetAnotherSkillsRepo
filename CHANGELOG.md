@@ -5,6 +5,19 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-11-28: **A day too large for a file splits at entry boundaries** (change
+  `rollover-splits-a-day`; record `docs/2026-11-28 - rollover-splits-a-day-red-green.md`).
+  `rollover.py` rolled whole days only, so a journal whose newest day alone passes the budget
+  could not roll at all (TxnContractLibrary held 81 KB of one day). Whole days still stay
+  together whenever they can; a day larger than the budget of more than one entry splits into
+  files of its own named by the day and a letter, a newest day that large keeps its newest
+  entries live (about the keep share), letters continue across runs, an entry larger than a
+  file moves whole and is named, and a plain file of a day that must letter or a letter past
+  `z` is refused. `harness/rollover-fixture/check_rollover.py` (9 cases; HEAD fails 5); the
+  portfolio regression at 40/20 byte for byte. M17, T1 and the design doc say the split; M18
+  says a thread's closing entry may be live and of the same day (found by a GREEN rep). Reps
+  at Sonnet/medium on cell RO6: RED 2/2 left the file over the budget, GREEN 4 of 4 rolled it,
+  the carry 3 of 4 (1 before M18's clause, 2 of 2 after), about 578k tokens.
 - 2026-11-28: **`journal_index.py` indexes a day split into lettered files** (a fix, no
   skill text changed). A journal whose project rule splits one day at entry boundaries names
   the files by the day and a letter (`2026-11-15a.md`); the indexer matched `YYYY-MM-DD.md`

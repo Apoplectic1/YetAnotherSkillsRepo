@@ -39,6 +39,10 @@ scratch copy of `harness/journal-index-fixture/NOTEBOOK/` must reproduce that fi
 `INDEX.expected.md` byte for byte, and the sharpest regression for an indexer change is to
 regenerate every existing `INDEX.md` in the portfolio (the HDL tree's) on copies and
 diff old against new: no entry line may change (2026-10-12, `rolled-index-titled-entries`).
+`rollover.py` has `harness/rollover-fixture/check_rollover.py` (every case passes, exit 0),
+and its sharpest regression is the same shape: the old and the new script dry-run and applied
+on copies of every journal in the portfolio at 40/20, the rolled trees byte for byte
+(2026-11-28, `rollover-splits-a-day`).
 The audit skill's `chain_budget.py` has the same shape: `harness/chain-fixture/gen_chain_fixture.py`
 writes a tree with exact sizes into scratch, and the script's output for its leaf must match
 `harness/chain-fixture/chain.expected.txt` byte for byte (2026-10-12, `always-on-budget`).

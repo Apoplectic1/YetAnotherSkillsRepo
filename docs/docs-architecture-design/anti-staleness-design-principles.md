@@ -54,9 +54,12 @@ shipped unit → CHANGELOG · substantial record → `docs/YYYY-MM-DD-*.md`. (Th
 **Journal rollover (user, 2026-09-26; change `journal-rollover`).** A journal is one file
 that grows forever, and judged archival (M3) breaks the dated citations the reference tier
 makes into it. So a journal past its budget (40 KB by default, about 10k tokens: one read
-unit, one worker's slice) rolls its oldest whole days into a directory named for the file
-(`NOTEBOOK/`), one frozen file per period named by its first date, each under the budget,
-half the budget kept live; entries move byte for byte; an `INDEX.md` lists every rolled entry
+unit, one worker's slice) rolls its oldest days into a directory named for the file
+(`NOTEBOOK/`), whole days together in frozen files named by their first date, each under the
+budget, half the budget kept live; a day too large for a file splits at entry boundaries into
+files of its own named by the day and a letter, the newest day's older entries rolling while
+its newest stay (change `rollover-splits-a-day`, 2026-11-28: a journal of days larger than the
+budget otherwise could not roll); entries move byte for byte; an `INDEX.md` lists every rolled entry
 by date and title (a bold-lead bullet under a bare date heading is an entry titled by its bold
 run, so a journal in that form reads as a router; change `rolled-index-titled-entries`,
 2026-10-12) and never goes stale, since the files it indexes never change. A dated citation resolves by

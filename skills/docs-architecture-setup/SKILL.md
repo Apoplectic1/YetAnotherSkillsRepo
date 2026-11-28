@@ -69,9 +69,10 @@ lines, and on the tests only a reader can make (S5's honesty, S7's content, S8's
 
 ## Tiers & routing: teach these in CLAUDE.md
 - **T1.** **journal** (dated capture) = `docs/YYYY-MM-DD-*.md` + `NOTEBOOK.md` +
-  `CHANGELOG.md`. Past its budget (40 KB) a journal's oldest whole days roll by date into a
+  `CHANGELOG.md`. Past its budget (40 KB) a journal's oldest days roll by date into a
   directory named for it (`NOTEBOOK/`, `CHANGELOG/`; the maintain skill's `rollover.py`,
-  with an `INDEX.md`). Three-way split: a small finding from the work → NOTEBOOK; a
+  with an `INDEX.md`), whole days together and a day too large for a file split at entry
+  boundaries into files named by the day and a letter. Three-way split: a small finding from the work → NOTEBOOK; a
   **shipped unit → CHANGELOG**; a substantial standalone record → `docs/`.
 - **T2.** **reference** (current truth) = ARCHITECTURE / ROADMAP / DOMAIN / VERIFICATION,
   edited in place.

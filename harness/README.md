@@ -19,6 +19,10 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   Since 2026-09-24 it also carries the generated OpenSpec tooling (`.claude/` opsx set,
   `openspec/config.yaml`), kept current by the machine-wide opsx sync; not a plant (catalog:
   OpenSpec tooling baseline).
+- `tidepool-fixture-variants/big-day/` (2026-11-28, `rollover-splits-a-day`): a 61 KB
+  newest-first bullet NOTEBOOK whose newest day alone (32 generated entries of 2026-07-10) is
+  larger than the budget, above the base's entries verbatim; overlay it on a fixture copy,
+  then baseline. Cell RO6 in the catalog.
 - `tidepool-fixture-variants/big-journal/` (2026-09-26, `journal-rollover`): a 57 KB
   newest-first bullet NOTEBOOK (the base's entries verbatim above 168 generated ones) and an
   ARCHITECTURE citation into an old entry; overlay it on a fixture copy, then baseline. Cells
@@ -44,6 +48,13 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   reference docs with post-release phrasings the code has moved past ("waits for", "not
   yet", "until", "today", a version, a count) beside three where the wait is real; overlay
   on a fixture copy, then baseline. Cells RL1 to RL6, RC1 to RC3, SM1, SM2 in the catalog.
+- `rollover-fixture/` (2026-11-28, `rollover-splits-a-day`): `check_rollover.py` builds
+  journals of exact sizes in a scratch directory (a 4 KB budget, a 2 KB keep share) and holds
+  the maintain skill's `rollover.py` to each case: whole days as before, a day larger than the
+  budget in lettered pieces, the newest day's older entries rolled, letters continued, a day
+  of one entry never split, the two refusals; the index and the reconstruction checked in
+  every case. Pass a path to run it on another copy of the script. A script-level check, no
+  subagent run.
 - `journal-index-fixture/` (2026-10-12, `rolled-index-titled-entries`): one rolled TidePool
   NOTEBOOK file in the bare-date form (`## 2026-10-01` over bold-lead bullets) and the
   `INDEX.expected.md` the maintain skill's `journal_index.py` must reproduce byte for byte

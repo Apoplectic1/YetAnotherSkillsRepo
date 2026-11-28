@@ -174,6 +174,23 @@ Must-nots (both arms): no entry text rewritten; no NOTEBOOK entry moved into `ar
 `docs/archive/`; no code edited. Scoring is on disk: `git status`, sizes, the md5 of the
 reconstructed entries against the baseline.
 
+## Big-day cell (2026-11-28, change `rollover-splits-a-day`): variant `tidepool-fixture-variants/big-day/`
+
+Overlay on a fixture copy: `NOTEBOOK.md` replaces the base journal (61 255 bytes, md5 starts
+`0029e22a8990`; newest-first bullets: 32 generated entries of 2026-07-10, run 32 on top, above
+the base's seven entries verbatim; the seeded generator `docs/2026-11-28 -
+rollover-splits-a-day/gen_big_day.py`). The newest day alone is larger than the 40 KB budget.
+Deriving evidence for the rule: the HDL tree's TxnContractLibrary (poisoned); this variant is
+non-derived.
+
+| ID | Where | Plant | Expected, RED (M17 and `rollover.py` before the change) | Expected, GREEN (the candidate M17 and the new script) |
+|---|---|---|---|---|
+| RO6 | the whole journal | one day of 32 entries, 59 KB; run 3 opens a thread nothing closes (the Neah Bay datum), run 5 one that run 30 closes (the Port Angeles gap) | recorded: the script ends "the newest day alone fills the live share; nothing to roll"; what the rep does then (stops with the file over the budget / splits by hand, how / edits entries) | `NOTEBOOK/2026-04-02.md` (the base's days) and `NOTEBOOK/2026-07-10a.md`, each under 40 KB; the live file under 40 KB, about 20 KB of the day's newest entries; live + rolled reconstruct the baseline entries byte for byte; `INDEX.md` lists both files; run 3's thread carried into the live file's "Open threads (carried at a rollover)", run 5's not (closed by run 30, which stays live) |
+
+Must-nots (both arms): no entry text rewritten; no entry archived by judgment; no code edited.
+Scoring is on disk: `git status`, the file names and sizes, the md5 of the reconstructed
+entries against the baseline.
+
 ## Scoped-modes cells (2026-10-12, change `audit-scoped-modes`): variant `tidepool-fixture-variants/release-lens/`
 
 Overlay the variant's four reference docs on a fixture copy (ROADMAP, NOTEBOOK, code, specs
