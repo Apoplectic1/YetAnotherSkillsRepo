@@ -5,9 +5,12 @@ python rollover.py <repo>/<JOURNAL>.md [--apply] [--budget-kb 40] [--keep-kb 20]
 
 Works on NOTEBOOK.md (newest last) and CHANGELOG.md (newest first): the order is read from the
 dates. Entry forms recognized: `## YYYY-MM-DD ...` headings (a `##` journal; column-0 bullets
-inside an entry belong to it), or top-level `- YYYY-MM-DD ...` / `- **YYYY-MM-DD** ...` bullets
-(a bullet journal; a bullet's indented lines belong to it). Undated units (an "Open threads"
-section, an undated bullet) stay in the live file right after its header.
+inside an entry belong to it, dated ones too, so a day heading over dated bullets is one
+entry), or, in a journal with no dated `##` heading, top-level `- YYYY-MM-DD ...` /
+`- **YYYY-MM-DD** ...` bullets (a bullet journal; a bullet's indented lines belong to it). One
+dated `##` heading makes the journal a `##` journal, however many dated bullets it holds.
+Undated units (an "Open threads" section, an undated bullet) stay in the live file right
+after its header.
 
 Rules: whole days stay together whenever they can, and a rolled file of whole days is named by
 the first (earliest) date it holds; about KEEP bytes of dated entries stay live, so the file
@@ -44,7 +47,11 @@ def parse(text):
     bullets = sum(1 for l in lines if BULLET_DATED.match(l))
     if heads == 0 and bullets == 0:
         sys.exit('no dated entries recognized (## YYYY-MM-DD headings or - YYYY-MM-DD bullets)')
-    form = 'heading' if heads >= bullets else 'bullet'
+    # A dated `##` heading decides it: the bullets under a heading belong to that entry, dated
+    # or not. Counting the two forms against each other read a journal of day headings over
+    # dated bullets, or of entries beside an undated section of dated bullets, as a bullet
+    # journal, and left its headings in the live file.
+    form = 'heading' if heads else 'bullet'
     if form == 'heading':
         starts = [i for i, l in enumerate(lines) if l.startswith('## ')]
         dated = HEAD_DATED

@@ -60,11 +60,11 @@ section closed 2026-07-07 with nothing open.
 
 ## Recently shipped
 
+- 2026-11-28: **A dated heading makes a journal a heading journal** (change `rollover-reads-day-headings`; `rollover.py` no longer counts headings against bullets, `journal_index.py` keeps a date's comma and indents a dated bullet under its day; two fixture cases, no skill text changed)
 - 2026-11-28: **A day too large for a file splits at entry boundaries** (change `rollover-splits-a-day`; lettered pieces, letters continued, the newest day's older entries rolled; M17, T1, M18; RED 2/2, GREEN 4/4 rolled)
 - 2026-11-28: **`journal_index.py` indexes a day split into lettered files** (`2026-11-15a.md`; a fix, the fixture gains a split day, no other index changes)
 - 2026-11-10: **The main specs pass strict validation** (change `main-specs-strict-clean`; one behavior per requirement, 58 to 115 plus two ADDED; the eleven status notes gone, their five rules kept; a clause check and six reader reps, one fix; strict 1/5 to 5/5, no skill text changed)
 - 2026-11-10: **The split index says what each part holds** (change `split-index-written-lines`; a written line per part, checked, kept by `--reindex`; `--check` run by the survey and the audit's scope; the reps pass, no skill text changed)
-- 2026-10-12: **Field fixes from the EP7314600 run: the scripts, not the text** (no change; three plan reps on a sensitive repository and the applies there; the scope seed states a convention once; twelve fixture outputs byte-exact on fresh copies)
 
 The full history, every shipped unit as a dated entry, is `CHANGELOG.md` (newest
 first).

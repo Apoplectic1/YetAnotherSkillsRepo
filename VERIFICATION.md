@@ -38,7 +38,9 @@ The maintain skill's scripts get a script-level check, no subagent: `journal_ind
 scratch copy of `harness/journal-index-fixture/NOTEBOOK/` must reproduce that fixture's
 `INDEX.expected.md` byte for byte, and the sharpest regression for an indexer change is to
 regenerate every existing `INDEX.md` in the portfolio (the HDL tree's) on copies and
-diff old against new: no entry line may change (2026-10-12, `rolled-index-titled-entries`).
+diff old against new: no entry line may change but one the change names as written wrong
+(2026-10-12, `rolled-index-titled-entries`; the comma lines of `rollover-reads-day-headings`,
+2026-11-28).
 `rollover.py` has `harness/rollover-fixture/check_rollover.py` (every case passes, exit 0),
 and its sharpest regression is the same shape: the old and the new script dry-run and applied
 on copies of every journal in the portfolio at 40/20, the rolled trees byte for byte

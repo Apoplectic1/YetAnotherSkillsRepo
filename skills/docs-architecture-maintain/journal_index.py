@@ -12,7 +12,10 @@ heading (`## 2026-10-04`, nothing after the date) until the next heading, each t
 bullet that opens with a bold run (`- **E24: the P6 addition closed.** ...`) is an entry
 titled by that run, indented under its day. A journal that writes a bare date heading over
 bold-lead bullets is thus indexed by its titles, not by its dates alone; under a titled
-heading (`## 2026-10-04 the P6 addition`) a bold-lead bullet is body, not an entry.
+heading (`## 2026-10-04 the P6 addition`) a bold-lead bullet is body, not an entry. A dated
+bullet under a bare date heading is indented under its day the same way. A dated bullet is
+listed as written: a comma after its date stays with the date (`2026-10-04, **the title**`),
+a colon there is dropped.
 """
 import os
 import re
@@ -21,7 +24,7 @@ import sys
 DATE = r'\d{4}-\d{2}-\d{2}'
 HEAD = re.compile(r'^(#{2,3}) (' + DATE + r'.*)$')
 ANY_HEAD = re.compile(r'^#{1,6} ')
-BULLET = re.compile(r'^- \**(' + DATE + r')\**:?\s*(.*)$')
+BULLET = re.compile(r'^- \**(' + DATE + r')\**([:,]?)\s*(.*)$')
 BOLD_LEAD = re.compile(r'^- \*\*(.+?)\*\*')
 TITLE_MAX = 110
 
@@ -47,7 +50,8 @@ def entry_lines(text):
             continue
         m = BULLET.match(line)
         if m:
-            yield (2, m.group(1), m.group(1) + ' ' + trim(m.group(2).strip()))
+            sep = ', ' if m.group(2) == ',' else ' '
+            yield (under + 1 if under else 2, m.group(1), m.group(1) + sep + trim(m.group(3).strip()))
             continue
         m = BOLD_LEAD.match(line)
         if m and under:

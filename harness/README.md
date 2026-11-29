@@ -52,8 +52,9 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   journals of exact sizes in a scratch directory (a 4 KB budget, a 2 KB keep share) and holds
   the maintain skill's `rollover.py` to each case: whole days as before, a day larger than the
   budget in lettered pieces, the newest day's older entries rolled, letters continued, a day
-  of one entry never split, the two refusals; the index and the reconstruction checked in
-  every case. Pass a path to run it on another copy of the script. A script-level check, no
+  of one entry never split, the two refusals, and since `rollover-reads-day-headings` day
+  headings over dated bullets rolled as days and an undated section of dated bullets left
+  live; the index and the reconstruction checked in every case. Pass a path to run it on another copy of the script. A script-level check, no
   subagent run.
 - `journal-index-fixture/` (2026-10-12, `rolled-index-titled-entries`): one rolled TidePool
   NOTEBOOK file in the bare-date form (`## 2026-10-01` over bold-lead bullets) and the

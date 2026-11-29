@@ -5,6 +5,23 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-11-28: **A dated heading makes a journal a heading journal** (change
+  `rollover-reads-day-headings`; no skill text changed). `rollover.py` chose a journal's entry
+  form by counting dated `##` headings against dated top-level bullets, so a journal that
+  writes a day as a bare date heading over dated bullets (`## 2026-11-06`, then
+  `- 2026-11-06, **the title** ...`) was read as a bullet journal: the bullets rolled and every
+  day heading stayed live. A consumer met it on its CHANGELOG and rolled by a wrapper that
+  disabled the bullet pattern. Now one dated `##` heading decides, and a bullet journal is a
+  journal with none; the same count misread `##` entries beside an undated section of dated
+  bullets. `journal_index.py` wrote such a bullet as `2026-11-06 , **the title**` at its day's
+  own level: the comma now stays with the date and the line is indented under its day.
+  `harness/rollover-fixture/check_rollover.py` gains two cases (11; the script before fails
+  both). The portfolio regression: no dry run and no rolled file differs at 40/20 or 12/6, and
+  27 index lines in two consumer directories change, each a comma line the defect wrote (they
+  change when those directories are next indexed). On the consumer's CHANGELOG as it was
+  before its roll, the new script writes the same files, byte for byte, as the wrapper did.
+  Standing truth: the maintain spec's two ADDED requirements and the scripts' docstrings;
+  VERIFICATION's indexer regression now allows a line the change names as written wrong.
 - 2026-11-28: **The HDL journals' rollover notes state the split** (consumer adoption after
   `rollover-splits-a-day`; no skill text or script changed). Nine live headers in seven
   repositories said "its oldest whole days move" (EthernetLibrary, HlsLibrary,

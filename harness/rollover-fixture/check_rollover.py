@@ -39,6 +39,17 @@ def journal(days, form='heading', newest_first=False, header='# NOTEBOOK\n\n> Ch
     """DAYS: [(date, [entry sizes])], oldest first. Returns the text and the entry list."""
     units = []
     for date, sizes in days:
+        if form == 'days':
+            # one entry a day: a bare date heading over dated bullets, the day's bytes the sum of
+            # SIZES (the heading and the closing blank line ride the first bullet's share)
+            head = f'## {date}\n\n'
+            body = ''
+            for k, s in enumerate(sizes):
+                lead = f'- {date}, **entry {k + 1}** '
+                fill = s - (len(head) + 1 if k == 0 else 0) - len(lead) - 1
+                body += lead + ('lorem ipsum dolor sit amet ' * (fill // 27 + 2))[:fill] + '\n'
+            units.append(head + body + '\n')
+            continue
         for k, s in enumerate(sizes):
             units.append(entry(date, k + 1, s, form))
     ordered = list(reversed(units)) if newest_first else units
@@ -68,7 +79,7 @@ def check(name, cond, detail=''):
 
 
 def case(name, days, expect_files=None, expect_live=None, form='heading', newest_first=False,
-         pre=None, refuse=None, over=None, header=None):
+         pre=None, refuse=None, over=None, header=None, live_has=(), index_has=(), index_lacks=()):
     tmp = tempfile.mkdtemp(prefix='rollcase-')
     try:
         kw = {'header': header} if header else {}
@@ -114,6 +125,13 @@ def case(name, days, expect_files=None, expect_live=None, form='heading', newest
             it = open(idx, encoding='utf-8').read()
             listed = re.findall(r'^## `([^`]+)`', it, re.M)
             ok = check(name, listed == got, f'INDEX lists {listed}, directory {got}') and ok
+            for want in index_has:
+                ok = check(name, want in it, f'INDEX lacks {want!r}') and ok
+            for bad in index_lacks:
+                ok = check(name, bad not in it, f'INDEX holds {bad!r}') and ok
+        live = open(os.path.join(tmp, 'NOTEBOOK.md'), encoding='utf-8', newline='').read()
+        for want in live_has:
+            ok = check(name, want in live, f'the live file lacks {want!r}') and ok
         print(f'{"PASS" if ok else "FAIL"} {name}')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -155,6 +173,19 @@ case('refuse-plain-exists', [('2026-07-01', [K] * 6), ('2026-07-02', [K, K])],
 case('refuse-past-z', [('2026-08-01', [K, K, K]), ('2026-08-02', [K, K])],
      pre={'2026-08-01z.md': entry('2026-08-01', 0, 900, 'heading')}, header=HEADER_NOTE,
      refuse='past 2026-08-01z.md')
+# 10. Bare day headings over dated bullets are a `##` journal though the bullets outnumber the
+#     days: a day is one entry, rolls with its heading, and is indexed with its bullets under it.
+case('day-headings-over-dated-bullets', [(f'2026-09-0{d}', [500, 500]) for d in range(1, 6)],
+     form='days', newest_first=True, expect_files=[('2026-09-01.md', 3)], expect_live=2,
+     index_has=['- 2026-09-01\n  - 2026-09-01, **entry 1**'], index_lacks=[' , '])
+# 11. A `##` journal beside an undated section of dated bullets, more of them than entries, is
+#     a `##` journal still: the section stays live and the entries roll as in case 1.
+THREADS = '## Open threads\n\n' + ''.join(f'- 2026-10-0{k}: a thread carried here\n' for k in range(1, 10)) + '\n'
+case('undated-section-of-dated-bullets', [('2026-10-01', [K, K]), ('2026-10-02', [K]), ('2026-10-03', [K, K]),
+                                          ('2026-10-04', [K]), ('2026-10-05', [K, K])],
+     header='# NOTEBOOK\n\n> Charter: fixture.\n\n' + THREADS,
+     expect_files=[('2026-10-01.md', 3), ('2026-10-03.md', 3)], expect_live=2,
+     live_has=['## Open threads\n\n- 2026-10-01: a thread carried here\n'])
 
 print(f'{len(fails)} failure(s)' if fails else 'all cases pass')
 for f in fails:
