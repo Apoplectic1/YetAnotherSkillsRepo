@@ -61,8 +61,11 @@
 - [x] 4.1 `CHANGELOG.md` entry, ROADMAP digest (kept at five), VERIFICATION's sweep clause,
   the fixture's line in `harness/README.md`; `openspec validate maintain-tools-field-fixes
   --strict`
-- [ ] 4.2 Archive (`--yes`, judged by the output text), fast-forward `main`, `deploy.sh`, the
-  deployed scripts identical to the source
+- [x] 4.2 Archive (`--yes`, judged by the output text), fast-forward `main`, `deploy.sh`, the
+  deployed scripts identical to the source. Done 2026-11-29: archived at `4923583`, `main` at
+  the archive commit, `deploy.sh` run from `main` with no docs session open, the four deployed
+  skill directories identical to the source, and `check_sweep.py --skills ~/.claude/skills`
+  on the deployed copies 0 failed
 
 ## 5. The faults found while fixing (the follow-up of 2026-11-29)
 
