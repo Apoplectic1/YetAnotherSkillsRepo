@@ -4,14 +4,29 @@
 python sweep.py [<dir>] [--budget-kb 40]            the sources: the live journals against their budget
                                                     (M17), the rolled files newer than the last watermark
                                                     (M19), the dated records, the archived designs (M11),
-                                                    the targets past their budget (M9, M14), the last report
+                                                    the targets past their budget (M9, M14), a split
+                                                    target's parts each held to the budget too, the last
+                                                    report
 python sweep.py [<dir>] --check [<report>]          the run's report read back: the accounting slot (M16),
                                                     the ROADMAP lines a code-bug flag (M13), a held
                                                     promotion (M14) and a portfolio-level graduate (M15)
                                                     require; the newest docs/*maintain-report*.md by default
+python sweep.py -h | --help                         this text; nothing read or written
 
 Detection only: what graduates, where, and with which disposition is the sweep's judgment. Paths are
-relative to <dir>. A report, never a change.
+relative to <dir>. A report, never a change. A split target is a doc whose directory of the same name
+holds its parts (split_doc.py's T5 split): a graduate lands in a part, so each part past the budget is
+marked as a target past it is, and the index past the budget is marked as well. --check reads a
+split ROADMAP whole: the index and every part its `## Parts` list names (an entry line
+`- **<heading>** (<path in backticks>, N KB)`, the path under ROADMAP/), since the open lines it looks
+for sit in the parts; a listed part that is missing stops the check, naming it. The split's own
+apparatus is not read as open lines: the index's split note (the paragraph split_doc.py opens with
+`Split (since YYYY-MM-DD): `), its `## Parts` list (written last, to the end of the file), and a part's
+lines before its first `## ` heading (its title and header note). The report's held promotions (M14)
+are read from its sections whose heading names held or M14 (none when the first line says none, else
+its top-level items, at least one); a report with no such heading counts a line saying held only
+when it names M14, a promotion, a graduate or a target doc (a `.md` name). A report's watermark slot is read
+in both modes as --check reads it: a slot line naming no rolled file (`no rolled files`) is stated.
 """
 import os
 import re
@@ -79,11 +94,45 @@ def count(text, pattern):
                 if re.search(pattern, l, re.I) and not l.lstrip().startswith('#') and not NEGATED.search(l)])
 
 
+HEADING = re.compile(r'^(#{1,6}) ')
+HELD_HEAD = re.compile(r'^#{1,6} .*(?:\bheld\b|\bM14\b)', re.I)  # a section that records the holds
+ITEM = re.compile(r'^(?:[-*+]|\d+[.)]) ')  # a top-level list item: one held promotion
+HELD_NAMES = re.compile(r'\bM14\b|promotion|promoted|graduate|\.md\b', re.I)  # what makes a line a hold: the rule, the act or a target doc
+
+
+def held_promotions(text):
+    """The held promotions a report records (M14). A heading at any level that names held as a word or
+    M14 opens a section, to the next heading of its level or above; the holds are read from those
+    sections alone: a section whose first non-blank line says none, no or nothing (NEGATED) holds none,
+    another holds its top-level list items, at least one. With no such heading, a line counts when it
+    carries held as a word and names M14, a promotion, a graduate or a target doc (a `.md` name), and is
+    no heading and not negated:
+    plain prose ("`main` is held") never counts."""
+    lines = [l.rstrip('\r') for l in text.split('\n')]
+    total, found, i = 0, False, 0
+    while i < len(lines):
+        if not HELD_HEAD.match(lines[i]):
+            i += 1
+            continue
+        found, level, j = True, len(HEADING.match(lines[i]).group(1)), i + 1
+        while j < len(lines) and not (HEADING.match(lines[j]) and len(HEADING.match(lines[j]).group(1)) <= level):
+            j += 1
+        body = lines[i + 1:j]
+        first = next((l for l in body if l.strip()), '')
+        if first and not NEGATED.search(first):
+            total += max(1, sum(1 for l in body if ITEM.match(l)))
+        i = j
+    if found:
+        return total
+    return len([l for l in lines if re.search(r'\bheld\b', l, re.I) and HELD_NAMES.search(l)
+                and not l.lstrip().startswith('#') and not NEGATED.search(l)])
+
+
 def sources(d, budget, say):
     say(f'docs-architecture-maintain sweep (budget {budget // 1024} KB per journal; a line ending in -> <rule> names the rule)')
     last = reports(d)
-    watermark = ''
-    if last:
+    watermark, wm = '', ''
+    if last:  # the slot as --check reads it: any watermark line is stated; a rolled file it names is the mark
         wm = field(read(os.path.join(d, last[-1])), 'watermark')
         m = re.search(r'(?:NOTEBOOK|CHANGELOG)/[\w.-]+\.md', wm)
         watermark = m.group(0) if m else ''
@@ -115,6 +164,7 @@ def sources(d, budget, say):
             if files:
                 line += (f'; newer than the watermark: {", ".join(newer)}' if watermark and newer
                          else '; none newer than the watermark' if watermark
+                         else '; every file is a slice (the last watermark names no rolled file)' if wm
                          else '; every file is a slice (no watermark yet)') + ' -> M19'
             say(line)
             slices += [f'{stem}/{f}' for f in newer]
@@ -138,7 +188,8 @@ def sources(d, budget, say):
     say('the last report')
     if last:
         t = read(os.path.join(d, last[-1]))
-        say(f'  {last[-1]}: watermark {watermark or "not stated -> M16"}; '
+        stated = watermark or (f'"{wm[:90]}" (no rolled file named)' if wm else 'not stated -> M16')
+        say(f'  {last[-1]}: watermark {stated}; '
             f'{count(t, r"\bheld\b")} lines saying held; {count(t, r"flag-code-bug")} lines naming flag-code-bug'
             + (f'; {len(last) - 1} earlier' if len(last) > 1 else ''))
     else:
@@ -157,9 +208,19 @@ def sources(d, budget, say):
         line = f'  {r:16} {kb(b):>9}   {topics} `##` topics'
         sd = os.path.join(d, r[:-3])
         if os.path.isdir(sd):
-            parts = [x for x in os.listdir(sd) if x.endswith('.md')]
+            parts = sorted(x for x in os.listdir(sd) if x.endswith('.md'))
+            if b > budget:  # the index is held to the budget as an unsplit target is
+                line += (f'; past {budget // 1024} KB -> M14 (a graduate aimed here is held; '
+                         f'an index splits no further: its preamble and its lines are the lever)')
             line += f'; split: {r[:-3]}/ holds {len(parts)} parts (a promotion lands in the part whose heading it belongs under, M14)'
-        elif b > budget:
+            say(line)
+            for x in parts:  # a part is where a graduate lands: held to the budget as a target is
+                pb = os.path.getsize(os.path.join(sd, x))
+                if pb > budget:
+                    say(f'    {r[:-3]}/{x} {kb(pb)}; past {budget // 1024} KB -> M14 (a graduate aimed here is held; '
+                        f'one topic past the budget stays one part, its `###` headings are the lever)')
+            continue
+        if b > budget:
             line += f'; past {budget // 1024} KB -> M14 (a graduate aimed here is held; the split is SETUP\'s T5)'
         elif b > budget // 2:
             line += f'; past half the budget: the M9 content test decides (held if dominated by content a split would relocate)'
@@ -186,6 +247,49 @@ def sources(d, budget, say):
     say('the slices (M10): ' + ', '.join(slices))
 
 
+PART = re.compile(r'^- \*\*.*?\*\* \(`([^`]+)`, \d+\.\d KB\)')  # an entry of a split index's `## Parts` list
+
+
+SPLIT_NOTE = re.compile(r'^Split \(since \d{4}-\d{2}-\d{2}\): ')  # the index's note, as split_doc.py opens it
+SECTION = re.compile(r'^## ', re.M)  # a part's section starts here; the lines above are its title and note
+
+
+def roadmap_text(d):
+    """ROADMAP.md, or '' when absent. A split ROADMAP (a `## Parts` list naming files under ROADMAP/) is
+    read whole, since an open line M13, M14 or M15 asks for may sit in a part, and without the split's
+    own apparatus, which names the split and is no open line: the index's split note paragraph, its
+    `## Parts` list (split_doc.py writes it last, to the end of the file), and each part's lines before
+    its first `## ` heading."""
+    rm = os.path.join(d, 'ROADMAP.md')
+    if not os.path.isfile(rm):
+        return ''
+    text = read(rm)
+    lines = text.split('\n')
+    heads = [l.rstrip('\r') for l in lines]
+    if '## Parts' not in heads:
+        return text
+    k = heads.index('## Parts')
+    keep, note = [], False
+    for l in lines[:k]:
+        if SPLIT_NOTE.match(l):
+            note = True
+        elif note and not l.strip():
+            note = False
+        if not note:
+            keep.append(l)
+    out = '\n'.join(keep)
+    for l in lines[k + 1:]:
+        m = PART.match(l)
+        if m and m.group(1).startswith('ROADMAP/'):
+            p = os.path.join(d, m.group(1))
+            if not os.path.isfile(p):
+                sys.exit(f'ROADMAP.md lists {m.group(1)}, not found: the split index is stale (split_doc.py --check)')
+            part = read(p)
+            s = SECTION.search(part)
+            out += '\n' + (part[s.start():] if s else part)
+    return out
+
+
 def check(d, report, say):
     if report is None:
         rs = reports(d)
@@ -196,8 +300,7 @@ def check(d, report, say):
     if not os.path.isfile(p):
         sys.exit(f'{report}: not found')
     t = read(p)
-    rm = os.path.join(d, 'ROADMAP.md')
-    roadmap = read(rm) if os.path.isfile(rm) else ''
+    roadmap = roadmap_text(d)
     say(f'docs-architecture-maintain check of {report} (a line ending in -> <rule> names what is missing)')
     say('')
     name = os.path.basename(report)
@@ -215,7 +318,7 @@ def check(d, report, say):
             + ('' if lines else ' -> M13 (one line per surviving bug, or one line pointing at the report)'))
     else:
         say('  flag-code-bug in the report: none')
-    held = count(t, r'\bheld\b')
+    held = held_promotions(t)
     if held:
         lines = [l for l in roadmap.split('\n') if re.search(r'split', l, re.I) and re.search(r'T5|split_doc|by `##`|topic', l, re.I)]
         say(f'  held promotions: {held} line(s) saying held; ROADMAP lines naming a split job (T5, split_doc.py): {len(lines)}'
@@ -234,7 +337,8 @@ def check(d, report, say):
 def main(argv):
     args = argv[1:]
     if '-h' in args or '--help' in args:
-        sys.exit(__doc__)
+        print(__doc__, end='')
+        return
     budget = 40 * 1024
     if '--budget-kb' in args:
         i = args.index('--budget-kb')

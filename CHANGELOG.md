@@ -5,6 +5,40 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-11-29: **The sweep reads a split doc's parts, and the tools take `--help`** (change
+  `maintain-tools-field-fixes`; one SKILL.md clause corrected, no guidance changed). Found by a consumer's maintain sweep of
+  2026-11-28 on a split ROADMAP: the sources mode listed `ROADMAP/` as "7 parts" and marked none
+  past the budget while two parts were 68 KB and 57 KB; now each part past the budget is listed
+  under its target by path and size with the M14 hold. `--check` read `ROADMAP.md` alone and
+  reported the M15 placement line missing, which sat in a part; now it reads the index and every
+  part its `## Parts` list names (for M13, M14 and M15), and stops naming a listed part that is
+  missing. `rollover.py`, `journal_index.py` and `split_doc.py` took `--help` as their path and
+  died on a traceback, and `sweep.py` printed its usage to stderr with exit 1; all four now print
+  the usage to stdout and exit 0, reading and writing nothing.
+
+  Found while fixing those:
+  - `--check`'s M14 check could not fail on a split ROADMAP: `split_doc.py`'s own split note and
+    every part's header matched the split-job pattern (all six lines it counted on the
+    consumer). The split's apparatus is now left out.
+  - Then the report side counted every "held" in a report, four prose lines where the report's
+    "Held" section said "None.". The holds are now read from the sections whose heading names
+    held or M14 (none when the first line says none, else the top-level items). A report
+    without one counts only a line that says held and names M14, a promotion, a graduate or a target doc.
+    No report format is required.
+  - The sources mode printed a "no rolled files" watermark as "not stated -> M16"; it is now
+    read as `--check` reads it.
+  - A split target's index was never held to the budget; it is now.
+  - The maintain SKILL.md said `--check` reads back M13, M14 and M16; it now says M13 to M16.
+  - The survey expected files for the base TidePool and `s8-field` carried a stale skill count
+    (12; the fixture has 13 since the opsx refresh of 2026-11-25). VERIFICATION and
+    `harness/README.md` now say a fixture copy keeps symlinks, which MSYS `cp -r` skips.
+
+  `harness/sweep-fixture/check_sweep.py` runs every sweep case in one pass (26; the scripts
+  before fail the 19 new ones), with a new `split-roadmap/` fixture. The portfolio regression:
+  old and new `rollover.py` and `journal_index.py` write the same bytes on copies of all 30
+  journals and 11 overflow directories. Standing truth: the two specs' eight ADDED
+  requirements and the scripts' docstrings; VERIFICATION names the new check script and the
+  symlink-keeping copy.
 - 2026-11-28: **A dated heading makes a journal a heading journal** (change
   `rollover-reads-day-headings`; no skill text changed). `rollover.py` chose a journal's entry
   form by counting dated `##` headings against dated top-level bullets, so a journal that

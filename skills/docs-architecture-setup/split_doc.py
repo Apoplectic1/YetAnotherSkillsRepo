@@ -4,6 +4,7 @@ directory named for the doc, and the doc itself becomes the index.
 python split_doc.py <repo>/<DOC>.md [--lines <file>] [--apply] [--budget-kb 40] [--today YYYY-MM-DD]
 python split_doc.py <repo>/<DOC>.md --reindex [--lines <file>]   (after a part is edited)
 python split_doc.py <repo>/<DOC>.md --check                      (read-only: is the index current?)
+python split_doc.py -h | --help                                  (this text; nothing read or written)
 
 The doc's title line and preamble (its charter, everything before the first `## `) stay in
 the index, followed by a split note and one entry per part, on one line: the heading as
@@ -275,6 +276,9 @@ def main(argv):
     if len(argv) < 2:
         sys.exit(__doc__)
     sys.stdout.reconfigure(encoding='utf-8', errors='replace', newline='\n')  # the citation list carries the section mark
+    if '-h' in argv[1:] or '--help' in argv[1:]:
+        print(__doc__, end='')
+        return
 
     def opt(name):
         if name not in argv:

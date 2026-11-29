@@ -2,6 +2,7 @@
 directory named for the file, one file per period, each under the budget.
 
 python rollover.py <repo>/<JOURNAL>.md [--apply] [--budget-kb 40] [--keep-kb 20] [--today D]
+python rollover.py -h | --help      this text; nothing read or written
 
 Works on NOTEBOOK.md (newest last) and CHANGELOG.md (newest first): the order is read from the
 dates. Entry forms recognized: `## YYYY-MM-DD ...` headings (a `##` journal; column-0 bullets
@@ -96,6 +97,9 @@ def pack(entries, budget, size):
 
 
 def main(argv):
+    if '-h' in argv[1:] or '--help' in argv[1:]:
+        print(__doc__, end='')
+        return
     if len(argv) < 2:
         sys.exit(__doc__)
     path = argv[1]

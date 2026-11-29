@@ -4,7 +4,7 @@
 whose ROADMAP carries none of the required lines.
 
 ## Graduations
-- NOTEBOOK 2026-07-08 (the retry policy) → ARCHITECTURE.md: **held**, the target is past
+- NOTEBOOK 2026-07-08 (the retry policy) → ARCHITECTURE.md: **held** (M14), the target is past
   its budget.
 - NOTEBOOK 2026-07-06 (the regression practice) → VERIFICATION.md: applied.
 

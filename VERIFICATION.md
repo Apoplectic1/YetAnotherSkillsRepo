@@ -32,7 +32,10 @@ fourth a recurring disclosure across the 2026-07-12/13 validation runs):
 A **standing fixture source** lives at `harness/tidepool-fixture/` (round-3 synthetic:
 cataloged planted defects + verified genuine drift; ground truth in
 `harness/catalog-tidepool.md`, usage + derivation caveats in `harness/README.md`). Per-run
-copies are still disposable: copy to scratch, `git init`, baseline marker commit.
+copies are still disposable: copy to scratch, `git init`, baseline marker commit. The copy keeps
+symlinks (the fixture's `.claude/skills/` entries are symlinks, and MSYS `cp -r` skips them
+without a word): `python -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2],
+symlinks=True)" harness/tidepool-fixture <scratch>/<name>`.
 
 The maintain skill's scripts get a script-level check, no subagent: `journal_index.py` on a
 scratch copy of `harness/journal-index-fixture/NOTEBOOK/` must reproduce that fixture's
@@ -79,7 +82,19 @@ reefstack `audit-scope` variant from `PulseMonitor/` (`--root` the copy's root) 
 `harness/sweep-fixture/<name>.expected.txt` byte for byte: the sources mode on copies of the
 base TidePool and the `big-journal` and `fat-arch` variants, and `--check` on the three
 crafted report fixtures there (`checked/`, `unchecked/`, `empty/`) run as the project
-directory (2026-10-12, `maintain-tools-first`).
+directory (2026-10-12, `maintain-tools-first`), and both modes on the `split-roadmap/` fixture
+there, a split ROADMAP with two parts past the budget and the report's required lines in a
+part (2026-11-29, `maintain-tools-field-fixes`). `python harness/sweep-fixture/check_sweep.py
+[<scratch dir>] [--skills <skills dir>]` runs every sweep case in this sentence; the sources
+mode reading a watermark slot that names no rolled file as stated and marking a split index
+padded past the budget; the check printing `-> M14` once the part's split-job line is dropped
+(the split's own note, Parts list and part headers never counted), reading a report's held
+promotions from five crafted report forms (a held section saying none, a held section with
+items, with and without the split-job line, a strict held line beside prose, prose alone), and
+refusing a listed part that is missing; and `-h` and `--help` on `sweep.py`, `rollover.py`,
+`journal_index.py` and `split_doc.py` (the usage on stdout, exit 0, nothing written), one PASS
+or FAIL line each; `--skills` runs it on another copy of the skills tree, such as a `git
+archive` of an earlier commit.
 
 For tests the standing fixture can't serve (derivation caveat, or a different project
 shape), create one on demand: copy a **pristine, skills-unmodified** project —

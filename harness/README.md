@@ -78,7 +78,10 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   one. Cells AR1 to AR6, SP1, SP2, SS1, SS2 in `catalog-reefstack.md`.
 
 ## Using the fixture (per test run)
-1. Copy `tidepool-fixture/` to a scratch location (session scratchpad), one copy per rep.
+1. Copy `tidepool-fixture/` to a scratch location (session scratchpad), one copy per rep,
+   keeping symlinks: its `.claude/skills/` entries are symlinks, and MSYS `cp -r` skips them
+   without a word. `python -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2],
+   symlinks=True)" harness/tidepool-fixture <scratch>/<name>` keeps them.
 2. In each copy: `git init && git add -A && git commit -m "=== SKILLS-TEST BASELINE ==="`.
 3. Run the test agent against the copy (candidate SKILL text injected in the prompt — the
    live Skill tool only ever sees the deployed copy; see `VERIFICATION.md`).
@@ -119,4 +122,14 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   line), and in `--check` mode on `checked/`, `unchecked/` and `empty/`, three crafted mini
   projects holding only a maintain report and a ROADMAP (one carrying every required line,
   one carrying none, one with nothing to persist and "none" lines that must not count);
-  all three are test content, not fixtures for reps.
+  all three are test content, not fixtures for reps. Since 2026-11-29
+  (`maintain-tools-field-fixes`) also `split-roadmap/`, a crafted mini project whose ROADMAP
+  is a split index with two parts past the budget (generated `###` items) and the open lines
+  its maintain report requires in a part, never in the index, the split-job line M14 asks for
+  among them, and a watermark slot naming no rolled file (`split-roadmap.expected.txt` for the
+  sources mode, `split-roadmap-check.expected.txt` for `--check`); and `check_sweep.py`, which
+  builds every copy in scratch and runs every case, deriving three of them from copies of
+  `split-roadmap/` (the split-job line dropped, the index padded past the budget, a listed
+  part removed), five crafted report forms for the held-promotion reader, and `-h` and
+  `--help` on the maintain and split tools (VERIFICATION). The held lines of `checked/` and
+  `unchecked/` name M14 since 2026-11-29, so the reader's strict line counts them.

@@ -1,0 +1,18 @@
+docs-architecture-maintain sweep (budget 40 KB per journal; a line ending in -> <rule> names the rule)
+
+the journal (the live files)
+  NOTEBOOK.md 0.3 KB, 2 dated bullets, newest first
+  docs/: 0 dated records (a spent one archives, M3 and M7; the reports are not sources)
+
+the last report
+  docs/2026-11-28 - maintain-report.md: watermark "- watermark: no rolled files" (no rolled file named); 1 lines saying held; 1 lines naming flag-code-bug
+
+the targets (where a graduate lands)
+  ARCHITECTURE.md   missing (a SETUP finding; a graduate aimed here has no home)
+  ROADMAP.md          1.0 KB   1 `##` topics; split: ROADMAP/ holds 3 parts (a promotion lands in the part whose heading it belongs under, M14)
+    ROADMAP/next-in-order.md 44.5 KB; past 40 KB -> M14 (a graduate aimed here is held; one topic past the budget stays one part, its `###` headings are the lever)
+    ROADMAP/standing-items.md 41.5 KB; past 40 KB -> M14 (a graduate aimed here is held; one topic past the budget stays one part, its `###` headings are the lever)
+  DOMAIN.md         missing (a SETUP finding; a graduate aimed here has no home)
+  VERIFICATION.md   missing (a SETUP finding; a graduate aimed here has no home)
+
+the slices (M10): NOTEBOOK.md

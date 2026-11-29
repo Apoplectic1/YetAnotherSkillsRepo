@@ -4,7 +4,7 @@
 M15 and M16 require, with a ROADMAP beside it that carries the lines.
 
 ## Graduations
-- NOTEBOOK 2026-07-08 (the retry policy) → ARCHITECTURE.md § Requests: **held**, the target
+- NOTEBOOK 2026-07-08 (the retry policy) → ARCHITECTURE.md § Requests: **held** (M14), the target
   is past its budget (41.7 KB); disposition on landing: cross-ref.
 - NOTEBOOK 2026-07-06 (the regression practice) → VERIFICATION.md: applied; disposition:
   cross-ref.

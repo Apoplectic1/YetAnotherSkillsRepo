@@ -1,6 +1,7 @@
 """Index a journal's overflow directory: write <JOURNAL>/INDEX.md.
 
 python journal_index.py <path to the overflow directory, e.g. NOTEBOOK/>
+python journal_index.py -h | --help      this text; nothing read or written
 
 One section per rolled file (`YYYY-MM-DD.md`, or `YYYY-MM-DDa.md` and on for a day split at
 entry boundaries: its date span and size), one line per entry (its title as
@@ -92,6 +93,9 @@ def write_index(odir):
 
 
 if __name__ == '__main__':
+    if '-h' in sys.argv[1:] or '--help' in sys.argv[1:]:
+        print(__doc__, end='')
+        sys.exit(0)
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     write_index(sys.argv[1])

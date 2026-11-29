@@ -12,7 +12,7 @@ tier**, then **prunes the source** so nothing duplicates. Not a currency or plac
 makes the duplication the system exists to prevent, and pruning by deletion loses the
 why/when. `python sweep.py <dir>` (beside this SKILL.md) prints the sweep's sources and
 budgets with the rule each keys, and `sweep.py <dir> --check` reads the run's report back for
-what M13, M14 and M16 require; what graduates, where, and with which disposition is the
+what M13, M14, M15 and M16 require; what graduates, where, and with which disposition is the
 sweep's own judgment.
 
 ## Classify: every journal item
