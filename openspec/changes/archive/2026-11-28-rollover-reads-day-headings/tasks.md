@@ -34,5 +34,7 @@
   VERIFICATION's clause on an index line a defect wrote, the standing-truth answer in the ship
   commit; verify `openspec validate
   rollover-reads-day-headings --strict`
-- [ ] 3.2 Archive (`--yes`, judged by the output text), fast-forward `main`, `deploy.sh`, the
-  deployed scripts identical to the source, `git push origin main`
+- [x] 3.2 Archive (`--yes`, judged by the output text), fast-forward `main`, `deploy.sh`, the
+  deployed scripts identical to the source, `git push origin main`. Done: archived (`+ 2 added`), the
+  main specs 5 of 5 strict, `main` at the archive commit, the two deployed scripts identical to
+  the source and the deployed `rollover.py` passing 11 of 11, the mirror at the same commit
