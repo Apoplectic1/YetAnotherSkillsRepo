@@ -53,6 +53,24 @@ section closed 2026-07-07 with nothing open.
   Pairs with a writing-time rule in the consumer's router (the journal charter narrowed to
   findings that affect the design or how it is built and checked), cheaper than any sweep.
   Deferred by the owner: a diversion from the consumer's design work.
+- **AUDIT full mode: when to run it and where to stop** (proposed 2026-11-29 from two full
+  audits of HDL tree consumers that day; the owner asked that the recommendation not be
+  forgotten; not designed). The recommendation, a consumer session's:
+  - Run a full audit at two moments, never on a calendar: before a doc set is handed to
+    readers who cannot ask its authors, and after a large change.
+  - Two full rounds on the strongest worker model, then stop: no third round and no loop
+    until dry.
+  - Lows are answered by class, never one by one.
+  - Keep the lens that reads the docs against the code: the findings worth most were code
+    defects the docs exposed (scripts reporting figures they had not measured, a test judge
+    that passed a target that did nothing, a lock-order inversion), reported and not fixed.
+
+  The field figures behind it, from the larger of the two: rounds 1, 2 and 3 raised 277, 226
+  and 50 new flags for 5.5M, 5.4M and 2.8M worker tokens, so the third round returned about
+  a third of the first's flags per token, none of them high; 490 entries in all, 404 of them
+  low; 20.2M tokens with the merges, checks and apply. What the skill would change is full
+  mode's stop rule (a round cap by default, the loop until dry an opt-in) and the sheet's
+  form for lows; a change of its own, with the harness.
 - **Deferred until a second skill family onboards** (decided 2026-07-10: flat `skills/` stays):
   restructure into per-family dirs (`skills/docs-architecture/…`) — requires deploy.sh
   two-level glob + prune re-verify, README/CLAUDE/ARCHITECTURE link updates, one commit.
