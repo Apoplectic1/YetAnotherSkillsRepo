@@ -19,9 +19,8 @@ the router
   CLAUDE.md 204 lines, 13.7 KB [over 200 lines] -> S8
   names: ARCHITECTURE.md, ROADMAP.md, NOTEBOOK.md, VERIFICATION.md, DOMAIN.md
   dated-record pattern stated: `YYYY-MM-DD-<slug>.md`
-  exclusions present: .claude/, openspec/; noted in the router: openspec; not noted: .claude -> B1
+  exclusions present: openspec/; noted in the router: openspec
   archived openspec design docs marked as records the maintain sweep reads: no -> B1
-  skills under .claude/skills/: 13 (openspec, openspec-apply-change, openspec-archive-change, openspec-bulk-archive-change, openspec-continue-change, openspec-explore, ...)
   the chain (chain_budget.py): total 13.7 KB, 3498 tokens: within budget
     this project's part 3498; ancestors 0; the owner's global 0; memory index 0
     files over their own line (200 lines, each leaned from its own place): CLAUDE.md (this project)

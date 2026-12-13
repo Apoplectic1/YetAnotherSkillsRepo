@@ -32,10 +32,8 @@ fourth a recurring disclosure across the 2026-07-12/13 validation runs):
 A **standing fixture source** lives at `harness/tidepool-fixture/` (round-3 synthetic:
 cataloged planted defects + verified genuine drift; ground truth in
 `harness/catalog-tidepool.md`, usage + derivation caveats in `harness/README.md`). Per-run
-copies are still disposable: copy to scratch, `git init`, baseline marker commit. The copy keeps
-symlinks (the fixture's `.claude/skills/` entries are symlinks, and MSYS `cp -r` skips them
-without a word): `python -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2],
-symlinks=True)" harness/tidepool-fixture <scratch>/<name>`.
+copies are still disposable: copy to scratch (`cp -r harness/tidepool-fixture
+<scratch>/<name>`), `git init`, baseline marker commit.
 
 The maintain skill's scripts get a script-level check, no subagent: `journal_index.py` on a
 scratch copy of `harness/journal-index-fixture/NOTEBOOK/` must reproduce that fixture's

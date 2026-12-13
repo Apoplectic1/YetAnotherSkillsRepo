@@ -12,7 +12,7 @@ in scope (R12)
 out of scope
   journal, never currency-audited: NOTEBOOK.md; docs/ (1 unrouted dated records) -> R14
   archives: openspec/changes/archive/ -> R14
-  excluded trees present: .claude/, openspec/ (unrouted content; a router-named leaf is in) -> R13
+  excluded trees present: openspec/ (unrouted content; a router-named leaf is in) -> R13
 
 cold docs cited from the reference tier (consistency check only) -> R15
   openspec/changes/archive/2026-06-08-three-factor-scoring/design.md, cited by ARCHITECTURE.md:27 (an archived design: its values are design-time, never a tier violation)

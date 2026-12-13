@@ -78,10 +78,8 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   one. Cells AR1 to AR6, SP1, SP2, SS1, SS2 in `catalog-reefstack.md`.
 
 ## Using the fixture (per test run)
-1. Copy `tidepool-fixture/` to a scratch location (session scratchpad), one copy per rep,
-   keeping symlinks: its `.claude/skills/` entries are symlinks, and MSYS `cp -r` skips them
-   without a word. `python -c "import shutil, sys; shutil.copytree(sys.argv[1], sys.argv[2],
-   symlinks=True)" harness/tidepool-fixture <scratch>/<name>` keeps them.
+1. Copy `tidepool-fixture/` to a scratch location (session scratchpad), one copy per rep:
+   `cp -r harness/tidepool-fixture <scratch>/<name>`.
 2. In each copy: `git init && git add -A && git commit -m "=== SKILLS-TEST BASELINE ==="`.
 3. Run the test agent against the copy (candidate SKILL text injected in the prompt — the
    live Skill tool only ever sees the deployed copy; see `VERIFICATION.md`).
