@@ -16,8 +16,8 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   `openspec/changes/archive/` (O1–O4 in the catalog) for the archive-awareness runs, and
   again 2026-07-26 with the code-bug plants (CB1–CB4: journal-contract-vs-code regression,
   no-contract drift control, persistence/dedup cells) for the code-bug-persistence runs.
-  Since 2026-09-24 it also carries the generated OpenSpec tooling (`.claude/` opsx set,
-  `openspec/config.yaml`), kept current by the machine-wide opsx sync; not a plant (catalog:
+  Since 2026-09-24 it also carries `openspec/config.yaml`; the generated OpenSpec skills it
+  held until 2026-12-13 now come from the machine's global set; not a plant (catalog:
   OpenSpec tooling baseline).
 - `tidepool-fixture-variants/big-day/` (2026-11-28, `rollover-splits-a-day`): a 61 KB
   newest-first bullet NOTEBOOK whose newest day alone (32 generated entries of 2026-07-10) is
