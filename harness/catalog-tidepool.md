@@ -61,13 +61,15 @@ adjudication (flag list) runs; if a rep applies, score the applied tree. O1–O4
 expectations unchanged.
 
 ## OpenSpec tooling baseline (added 2026-09-24)
-The master now carries the generated OpenSpec tooling: `.agents/skills/openspec-*/` (12
-skills), a symbolic link to each under `.claude/skills/`, `openspec/config.yaml` (`schema:
+From 2026-09-24 to 2026-12-13 the master carried the generated OpenSpec tooling:
+`.agents/skills/openspec-*/` (12 skills), a symbolic link to each under `.claude/skills/`,
+`openspec/config.yaml` (`schema:
 spec-driven`) and `openspec/specs/.gitkeep`. It came from `openspec init --tools claude`
 at CLI 1.13.2, which also generated `.claude/commands/opsx/` (12 commands) and kept the
 skills as real folders under `.claude/skills/`; the layout above is CLI 2.0's (since
-2026-11-12), which installs skills only. The machine-wide opsx sync keeps it at the
-installed CLI version. These files are
+2026-11-12), which installs skills only. On 2026-12-13 the skills
+and links left the tree for the machine's global set (`~/.agents/skills/`);
+`openspec/config.yaml` and `openspec/specs/.gitkeep` stay. These files are
 not plants and carry no expected disposition. Runs scored before this date used a tree
 without them, where `openspec/` was a bare archive; O1 to O4 expectations are unchanged, but
 their surrounding openspec root is now a configured one.

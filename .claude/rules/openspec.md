@@ -24,8 +24,3 @@ line); the router's trigger names this file.
   characters)"; seen at CLI 2.0.0, read again at 2.2.0 on 2026-11-29): keep a requirement's
   text under 500 characters with its examples and edge cases in scenarios, or validate
   without `--strict`. (Field origin: a consumer repository's journal, 2026-11-12.)
-- In a repository whose `core.symlinks` is `false`, git writes each skill link
-  (`.claude/skills/<name>`, a link to `.agents/skills/<name>`) back as a small text file
-  whenever it rewrites the path (a branch switch, a restore, a stash), and a session then
-  finds no skill there; `openspec update` repairs the links. (Same origin; not reproduced
-  here, where `core.symlinks` is `true`.)
