@@ -11,7 +11,10 @@ fixtures, each held byte for byte to <name>.expected.txt here (split-roadmap's c
 split-roadmap-check.expected.txt); the sources mode reading a watermark slot that names no rolled
 file as stated, and marking a split index padded past the budget; --check printing -> M14 for a
 held promotion once the split-job line is dropped from the part (the split's apparatus, its note,
-Parts list and part headers, never counted); --check refusing a split index that lists a missing
+Parts list and part headers, never counted), and only while a target the hold names is past its size
+on disk: seven crafted projects with the split made, holds that wait for an answer, a pending split, a
+large source beside a small target, and no target named; the sources mode giving a journal of one day
+no order; --check refusing a split index that lists a missing
 part; and
 -h / --help on sweep.py, rollover.py, journal_index.py and split_doc.py: the usage on stdout, exit
 0, nothing on stderr, nothing written. Prints one PASS or FAIL line per case; exits 0 when every
@@ -154,6 +157,52 @@ for k, (label, body, job, want) in enumerate([
     line = [l for l in out.split('\n') if l.startswith('  held promotions:')]
     case(f'--check, held promotions: {label}', code == 0 and line == [f'  held promotions: {want}'],
          f'exit {code}; got {line}; want held promotions: {want}')
+# M14 is judged against the target on disk: DOCS gives each named doc its size in KB
+PAST = 'ROADMAP lines naming a split job (T5, split_doc.py): 0'
+OWED = PAST + ' -> M14 (one open line naming the pending split job and its shape)'
+NOT_OWED = PAST + ' (no target they name is past its size today: no split is owed)'
+QUESTIONS = '- **A:** the retry policy. Target: `VERIFICATION.md`. **Question:** every run, or this one?\n- **B:** no doc yet.\n'
+for k, (label, body, docs, want) in enumerate([
+        ('the split is made (the index small, its parts within the budget): not owed',
+         '## Held for size (M14)\n\n- the pump, held: aimed at `DOMAIN.md`, 45 KB against 40.\n',
+         {'DOMAIN.md': 1, 'DOMAIN/the-pump.md': 30}, '1 line(s) saying held; ' + NOT_OWED),
+        ('a part since brought within the budget: not owed',
+         '## Held for size (M14)\n\nAimed at\n`ROADMAP/standing-items.md`, 44.8 KB against 40:\n\n- the pump\n- the link\n',
+         {'ROADMAP/standing-items.md': 35}, '2 line(s) saying held; ' + NOT_OWED),
+        ('holds that wait for an answer, one naming a doc at three quarters of the budget: not owed',
+         '## Held, each with its question\n\n' + QUESTIONS, {'VERIFICATION.md': 30}, '2 line(s) saying held; ' + NOT_OWED),
+        ('the same under a heading that names M14: owed (M9 holds past half the budget)',
+         '## Held (M14)\n\n' + QUESTIONS, {'VERIFICATION.md': 30}, '2 line(s) saying held; ' + OWED),
+        ('the target still past its budget, no heading, its name on the wrapped line: owed',
+         '## Findings\n\n- held (M14): the retry policy, a promotion aimed at\n  `DOMAIN.md`.\n', {'DOMAIN.md': 45},
+         '1 line(s) saying held; ' + OWED),
+        ('a rolled file and a dated record past the budget are sources, the target is small: not owed',
+         '## Held (M14)\n\n- the pump. Target: `DOMAIN.md`. Source: `NOTEBOOK/2026-11-23.md`, `docs/2026-11-20 - pump.md`.\n',
+         {'DOMAIN.md': 10, 'NOTEBOOK/2026-11-23.md': 90, 'docs/2026-11-20 - pump.md': 60}, '1 line(s) saying held; ' + NOT_OWED),
+        ('a heading that names M14 and no target: owed',
+         '## Held promotions (M14)\n\n- the pump, until its doc is split.\n', {}, '1 line(s) saying held; ' + OWED)]):
+    hd = os.path.join(ROOT, f'target-{k}')
+    if os.path.exists(hd):
+        shutil.rmtree(hd)
+    for rel, kb in dict(docs, **{'docs/2026-11-29-maintain-report.md': 0, 'ROADMAP.md': 0}).items():
+        p = os.path.join(hd, *rel.split('/'))
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        text = {'docs/2026-11-29-maintain-report.md': '# Maintain report, 2026-11-29 (crafted)\n\n' + body + SLOT,
+                'ROADMAP.md': '# ROADMAP.md\n\n## Open\n\n- The scoring work.\n'}.get(rel, '# Doc\n\n## Topic\n\n')
+        open(p, 'w', encoding='utf-8', newline='').write(text + ('x' * 63 + '\n') * (kb * 16))
+    code, out, err = run(SWEEP, hd, '--check')
+    line = [l for l in out.split('\n') if l.startswith('  held promotions:')]
+    case(f'--check, the hold\'s target on disk: {label}', code == 0 and line == [f'  held promotions: {want}'],
+         f'exit {code}; got {line}; want held promotions: {want}\n{err[-300:]}')
+od = os.path.join(ROOT, 'one-day')
+if os.path.exists(od):
+    shutil.rmtree(od)
+os.makedirs(od)
+open(os.path.join(od, 'NOTEBOOK.md'), 'w', encoding='utf-8', newline='').write(
+    '# NOTEBOOK\n\n' + ''.join(f'## 2026-12-29, {h}:00 AM: entry\n\ntext\n\n' for h in (6, 7, 8)))
+code, out, err = run(SWEEP, od)
+case('sources: a journal of one day is given no order', code == 0 and '3 dated headings, one day' in out
+     and 'newest first' not in out and 'oldest first' not in out, out)
 os.remove(os.path.join(d, 'ROADMAP', 'standing-items.md'))
 code, out, err = run(SWEEP, d, '--check')
 case('--check: a split index listing a missing part stops, naming it',

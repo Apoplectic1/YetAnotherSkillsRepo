@@ -87,7 +87,9 @@ lines, and on the tests only a reader can make (S5's honesty, S7's content, S8's
   split_doc.py <doc>` (beside this SKILL.md; a dry run first, then `--apply`; `--reindex`
   after a part is edited) moves each `##` section
   byte for byte into a directory named for the doc, one charter'd file per topic, the doc
-  left as the index; the router keeps naming the doc. Never below `##`. Not this rule: cold
+  left as the index; the router keeps naming the doc. Never below `##`; a part past the budget
+  is split again by hand, each piece a file of that directory under its own `##` heading, then
+  `--reindex --lines <file>` on the doc. Not this rule: cold
   rationale extracts (T3), a design slot stays whole (B5), a journal rolls (T1; the script
   refuses it).
 

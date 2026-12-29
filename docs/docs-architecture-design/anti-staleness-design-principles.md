@@ -59,10 +59,13 @@ unit, one worker's slice) rolls its oldest days into a directory named for the f
 budget, half the budget kept live; a day too large for a file splits at entry boundaries into
 files of its own named by the day and a letter, the newest day's older entries rolling while
 its newest stay (change `rollover-splits-a-day`, 2026-11-28: a journal of days larger than the
-budget otherwise could not roll); entries move byte for byte; an `INDEX.md` lists every rolled entry
+budget otherwise could not roll; since `rollover-and-check-field-fixes`, 2026-12-29, the live file is
+held to the budget with its header and undated units, a rolled file with its own head, and a
+journal of one day takes its order from what it states or is refused); entries move byte for byte; an `INDEX.md` lists every rolled entry
 by date and title (a bold-lead bullet under a bare date heading is an entry titled by its bold
 run, so a journal in that form reads as a router; change `rolled-index-titled-entries`,
-2026-10-12) and never goes stale, since the files it indexes never change. A dated citation resolves by
+2026-10-12) and never goes stale, since the files it indexes never change and a rollover only adds
+the sections it lacks (a consumer's hand-written headings were lost to the earlier whole rewrite). A dated citation resolves by
 grep over the file and the directory, so no pointer changes. Open threads are carried into
 the live file before their entry rolls; a graduate from a rolled entry takes `cross-ref` in
 the reference doc or `stub`, never an edit; a sweep records the newest rolled file it covered

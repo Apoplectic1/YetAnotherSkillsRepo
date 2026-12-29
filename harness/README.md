@@ -52,16 +52,19 @@ must never be audited, graduated, or edited as if they were this repo's docs.
   journals of exact sizes in a scratch directory (a 4 KB budget, a 2 KB keep share) and holds
   the maintain skill's `rollover.py` to each case: whole days as before, a day larger than the
   budget in lettered pieces, the newest day's older entries rolled, letters continued, a day
-  of one entry never split, the two refusals, and since `rollover-reads-day-headings` day
-  headings over dated bullets rolled as days and an undated section of dated bullets left
-  live; the index and the reconstruction checked in every case. Pass a path to run it on another copy of the script. A script-level check, no
+  of one entry never split, the plain file that refuses a lettered roll, and since
+  `rollover-reads-day-headings` day headings over dated bullets rolled as days and an undated
+  section of dated bullets left live; since `rollover-and-check-field-fixes` (2026-12-29) a
+  journal of one day in the order it states or refused, letters past `z`, the live file and each
+  rolled file held to the budget, and an index that only gains sections; the index and the
+  reconstruction checked in every case. Pass a path to run it on another copy of the script. A script-level check, no
   subagent run.
 - `journal-index-fixture/` (2026-10-12, `rolled-index-titled-entries`): one rolled TidePool
   NOTEBOOK file in the bare-date form (`## 2026-10-01` over bold-lead bullets) and the
   `INDEX.expected.md` the maintain skill's `journal_index.py` must reproduce byte for byte
   from a copy of its `NOTEBOOK/`; since 2026-11-28 also a day split at entry boundaries into
-  two lettered files (`2026-10-06a.md`, `2026-10-06b.md`), which the index lists in date
-  order. A script-level check, no subagent run.
+  lettered files (`2026-10-06a.md`, `2026-10-06b.md`, and `2026-10-06za.md` since 2026-12-29),
+  which the index lists in date order. A script-level check, no subagent run.
 - `catalog-tidepool.md` — the ground-truth catalog (planted items, expected RED/GREEN
   dispositions, must-nots). **Never place a copy inside the fixture tree** and never hand
   its path to a test agent — poisoned-fixture rule.

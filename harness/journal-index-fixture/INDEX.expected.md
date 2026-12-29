@@ -2,8 +2,8 @@
 
 > Every entry rolled out of `../NOTEBOOK.md`, by file: its date span, then one
 > line per entry, its date and title as written. The rolled files never
-> change, so this index is regenerated at each rollover and its existing
-> lines stay as they are. The live entries are in `../NOTEBOOK.md`. To read one
+> change, so a rollover adds the sections this index lacks and leaves its
+> existing lines as they are. The live entries are in `../NOTEBOOK.md`. To read one
 > entry: `grep -n "<date>" NOTEBOOK/*.md`, then read from that line to the
 > next entry.
 
@@ -27,3 +27,7 @@
 ## `2026-10-06b.md`: 2026-10-06 to 2026-10-06 (0.1 KB)
 
 - 2026-10-06 (evening): the export's header checked by the fixture test
+
+## `2026-10-06za.md`: 2026-10-06 to 2026-10-06 (0.1 KB)
+
+- 2026-10-06 (night): the header test reads the units row too

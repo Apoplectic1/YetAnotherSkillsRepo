@@ -1,13 +1,14 @@
-"""Index a journal's overflow directory: write <JOURNAL>/INDEX.md.
+"""Index a journal's overflow directory: write <JOURNAL>/INDEX.md whole, from its rolled files.
 
 python journal_index.py <path to the overflow directory, e.g. NOTEBOOK/>
 python journal_index.py -h | --help      this text; nothing read or written
 
 One section per rolled file (`YYYY-MM-DD.md`, or `YYYY-MM-DDa.md` and on for a day split at
-entry boundaries: its date span and size), one line per entry (its title as
-written; a dated sub-heading indented under its entry). The rolled files never change, so
-regenerating the index at each rollover leaves every existing line as it was. Entry forms
-recognized: a `## YYYY-MM-DD ...` heading, or a top-level `- YYYY-MM-DD ...` /
+entry boundaries, `za`, `zb` after `z`: its date span and size), one line per entry (its title
+as written; a dated sub-heading indented under its entry). A Markdown file of the directory with
+another name is named in the output, not indexed. A rollover does not run this: rollover.py
+inserts the sections the index lacks and leaves the rest as written, a heading or a header edited
+by hand included, which this script writes over. Entry forms recognized: a `## YYYY-MM-DD ...` heading, or a top-level `- YYYY-MM-DD ...` /
 `- **YYYY-MM-DD** ...` bullet (the same detection as rollover.py); and, under a bare date
 heading (`## 2026-10-04`, nothing after the date) until the next heading, each top-level
 bullet that opens with a bold run (`- **E24: the P6 addition closed.** ...`) is an entry
@@ -28,6 +29,9 @@ ANY_HEAD = re.compile(r'^#{1,6} ')
 BULLET = re.compile(r'^- \**(' + DATE + r')\**([:,]?)\s*(.*)$')
 BOLD_LEAD = re.compile(r'^- \*\*(.+?)\*\*')
 TITLE_MAX = 110
+LETTERS = r'z*[a-z]'  # a split day's pieces: a to z, then za, zb and on; '.' sorts before a letter, so they stay in order
+ROLLED = re.compile('(' + DATE + ')(' + LETTERS + r')?\.md')
+SECTION = re.compile(r'(?m)^## `([^`\r\n]+)`')
 
 
 def trim(title):
@@ -59,37 +63,74 @@ def entry_lines(text):
             yield (under + 1, None, trim(m.group(1).strip()))
 
 
+def rolled_files(names):
+    """The rolled files among NAMES, in date order, and the other Markdown files (never INDEX.md)."""
+    files = sorted(f for f in names if ROLLED.fullmatch(f))
+    return files, sorted(f for f in names if f.endswith('.md') and f != 'INDEX.md' and f not in files)
+
+
+def index_head(stem):
+    return (f"# {stem} index (the rolled-over periods)\n\n"
+            f"> Every entry rolled out of `../{stem}.md`, by file: its date span, then one\n"
+            f"> line per entry, its date and title as written. The rolled files never\n"
+            f"> change, so a rollover adds the sections this index lacks and leaves its\n"
+            f"> existing lines as they are. The live entries are in `../{stem}.md`. To read one\n"
+            f"> entry: `grep -n \"<date>\" {stem}/*.md`, then read from that line to the\n"
+            f"> next entry.\n\n")
+
+
+def section(where, f, text):
+    """The index's section for one rolled file, from its text: the heading, then a line per entry."""
+    entries = list(entry_lines(text))
+    dates = [d for _, d, _ in entries if d]
+    if not dates:
+        sys.exit(f'{where}/{f}: no dated entries recognized')
+    kb = len(text.encode('utf-8')) / 1024
+    out = [f"## `{f}`: {min(dates)} to {max(dates)} ({kb:.1f} KB)\n\n"]
+    for level, _, title in entries:
+        title = title.replace(' \u2014 ', ': ').replace('\u2014', ':').replace('\u2013', '-')
+        out.append('  ' * (level - 2) + '- ' + title + '\n')
+    return ''.join(out)
+
+
+def read(p):
+    return open(p, encoding='utf-8', newline='').read()
+
+
+def index_with(odir, new):
+    """What a rollover writes: INDEX.md with a section for each rolled file that has none, those of
+    NEW ({name: text}, not on disk yet) among them, each at its place in file order; every other
+    byte is as written. Nothing is written here. Returns (the text, the names not indexed)."""
+    stem = os.path.basename(odir)
+    files, others = rolled_files(set(os.listdir(odir) if os.path.isdir(odir) else []) | set(new))
+    path = os.path.join(odir, 'INDEX.md')
+    text = read(path) if os.path.isfile(path) else index_head(stem)
+    nl = '\r\n' if '\r\n' in text else '\n'
+    have = SECTION.findall(text)
+    for f in files:
+        if f in have:
+            continue
+        sec = section(stem, f, new[f] if f in new else read(os.path.join(odir, f))).replace('\n', nl)
+        at = next((m.start() for m in SECTION.finditer(text) if m.group(1) > f), None)
+        if at is None:
+            gap = '' if text.endswith(nl * 2) else nl if text.endswith(nl) else nl * 2
+            text += gap + sec
+        else:
+            text = text[:at] + sec + nl + text[at:]
+    return text, others
+
+
 def write_index(odir):
     odir = odir.rstrip('/\\')
-    stem = os.path.basename(odir)
-    # a rolled file is named by its first date, or by that date and a letter when one day
-    # was split at entry boundaries (2026-11-15a.md); '.' sorts before a letter, so the
-    # files stay in date order
-    files = sorted(f for f in os.listdir(odir) if re.fullmatch(DATE + r'[a-z]?\.md', f))
+    files, others = rolled_files(os.listdir(odir))
     if not files:
         sys.exit(f'{odir}: no rolled files')
-    out = [f"# {stem} index (the rolled-over periods)\n\n",
-           f"> Every entry rolled out of `../{stem}.md`, by file: its date span, then one\n",
-           f"> line per entry, its date and title as written. The rolled files never\n",
-           f"> change, so this index is regenerated at each rollover and its existing\n",
-           f"> lines stay as they are. The live entries are in `../{stem}.md`. To read one\n",
-           f"> entry: `grep -n \"<date>\" {stem}/*.md`, then read from that line to the\n",
-           f"> next entry.\n\n"]
-    for f in files:
-        text = open(os.path.join(odir, f), encoding='utf-8', newline='').read()
-        entries = list(entry_lines(text))
-        dates = [d for _, d, _ in entries if d]
-        if not dates:
-            sys.exit(f'{odir}/{f}: no dated entries recognized')
-        kb = len(text.encode('utf-8')) / 1024
-        out.append(f"## `{f}`: {min(dates)} to {max(dates)} ({kb:.1f} KB)\n\n")
-        for level, _, title in entries:
-            title = title.replace(' — ', ': ').replace('—', ':').replace('–', '-')
-            out.append('  ' * (level - 2) + '- ' + title + '\n')
-        out.append('\n')
-    text = ''.join(out).rstrip('\n') + '\n'
+    stem = os.path.basename(odir)
+    text = index_head(stem) + '\n'.join(section(odir, f, read(os.path.join(odir, f))) for f in files)
     open(os.path.join(odir, 'INDEX.md'), 'w', encoding='utf-8', newline='').write(text)
     print(f'{odir}/INDEX.md: {len(text.encode())} bytes, {len(files)} files')
+    for f in others:
+        print(f'  {stem}/{f}: not named as a rolled file, not indexed')
 
 
 if __name__ == '__main__':

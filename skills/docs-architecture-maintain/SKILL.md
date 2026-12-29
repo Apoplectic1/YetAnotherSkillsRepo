@@ -49,7 +49,8 @@ sweep's own judgment.
   <journal>` (a dry run first, then `--apply`) moves the oldest days into a directory named
   for the file, whole days together in frozen files named by their first date; a day too
   large for a file splits at entry boundaries into files of its own named by the day and a
-  letter (`2026-03-14a.md`), and a newest day that large keeps its newest entries live.
+  letter (`2026-03-14a.md`), and a newest day that would leave the live file past its budget
+  keeps only its newest entries there.
   `INDEX.md` there lists every rolled entry (`journal_index.py`); entries keep their text, a
   dated citation resolves by grep over the file and the directory, and a line-anchored pointer
   (`NOTEBOOK.md:412`) breaks, so grep for those first. The rollover also runs on its own
@@ -127,7 +128,8 @@ sweep's own judgment.
 5. **Apply**: promote → the reference doc; disposition the source (M5 to M7); hold into a
    bloated target (M14); persist code-bug flags (M13) and portfolio-level graduates (M15);
    update the router if a doc moved. Re-verify (nothing duplicated, no why/when lost), close
-   with the accounting slot (M16), and run `sweep.py <dir> --check`.
+   with the accounting slot (M16), and run `sweep.py <dir> --check` before the report is
+   committed (a later run reads a closed report).
 
 Full rationale + RED/GREEN provenance:
 https://github.com/Apoplectic1/YetAnotherSkillsRepo/blob/main/docs/docs-architecture-design.md

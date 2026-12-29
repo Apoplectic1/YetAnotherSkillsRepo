@@ -75,17 +75,6 @@ section closed 2026-07-07 with nothing open.
   low; 20.2M tokens with the merges, checks and apply. What the skill would change is full
   mode's stop rule (a round cap by default, the loop until dry an opt-in) and the sheet's
   form for lows; a change of its own, with the harness.
-- **The rollover, the report check and the re-split: six findings, no script edited yet**
-  (2026-12-29, from seven field sweeps; each reproduced in `docs/2026-12-29 -
-  field-sweep-facts-reproduced.md`; the owner has the plan). In the order of what each costs:
-  - `rollover.py` reads a newest-first journal of one day backwards: it rolls the newest
-    entries and keeps the oldest live, with no error.
-  - It leaves a live file past its budget when the newest day alone is under it.
-  - It refuses a day past the letter z, and the index rewrite then drops the files named `za`
-    on by hand and any heading written by hand.
-  - A rolled file's own head can take it past the budget.
-  - `sweep.py --check` asks for a split line when a hold is not for size, or its split is made.
-  - SETUP's T5 does not say how a part of a split doc is split again.
 - **Deferred until a second skill family onboards** (decided 2026-07-10: flat `skills/` stays):
   restructure into per-family dirs (`skills/docs-architecture/…`) — requires deploy.sh
   two-level glob + prune re-verify, README/CLAUDE/ARCHITECTURE link updates, one commit.
@@ -93,11 +82,11 @@ section closed 2026-07-07 with nothing open.
 
 ## Recently shipped
 
+- 2026-12-29: **A rollover keeps the order, the budget and the index it finds; the check asks for a split only while one is owed** (change `rollover-and-check-field-fixes`; a one-day journal read in the order it states or refused, the live file and each rolled file held to the budget, letters past `z`, the index only added to, M14 judged against the target on disk; three clauses of skill text)
 - 2026-11-29: **The sweep reads a split doc's parts, and the tools take `--help`** (change `maintain-tools-field-fixes`; a part past the budget is marked, `--check` reads every part the index lists but not the split's apparatus, the index held to the budget, a "no rolled files" watermark stated, `-h`/`--help` prints the usage in all four tools; `check_sweep.py` runs every sweep case; one SKILL.md clause corrected)
 - 2026-11-28: **A dated heading makes a journal a heading journal** (change `rollover-reads-day-headings`; `rollover.py` no longer counts headings against bullets, `journal_index.py` keeps a date's comma and indents a dated bullet under its day; two fixture cases, no skill text changed)
 - 2026-11-28: **A day too large for a file splits at entry boundaries** (change `rollover-splits-a-day`; lettered pieces, letters continued, the newest day's older entries rolled; M17, T1, M18; RED 2/2, GREEN 4/4 rolled)
 - 2026-11-28: **`journal_index.py` indexes a day split into lettered files** (`2026-11-15a.md`; a fix, the fixture gains a split day, no other index changes)
-- 2026-11-10: **The main specs pass strict validation** (change `main-specs-strict-clean`; one behavior per requirement, 58 to 115 plus two ADDED; the eleven status notes gone, their five rules kept; a clause check and six reader reps, one fix; strict 1/5 to 5/5, no skill text changed)
 
 The full history, every shipped unit as a dated entry, is `CHANGELOG.md` (newest
 first).

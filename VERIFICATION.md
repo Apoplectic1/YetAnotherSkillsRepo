@@ -42,10 +42,12 @@ regenerate every existing `INDEX.md` in the portfolio (the HDL tree's) on copies
 diff old against new: no entry line may change but one the change names as written wrong
 (2026-10-12, `rolled-index-titled-entries`; the comma lines of `rollover-reads-day-headings`,
 2026-11-28).
-`rollover.py` has `harness/rollover-fixture/check_rollover.py` (every case passes, exit 0),
+`rollover.py` has `harness/rollover-fixture/check_rollover.py` (every case passes, exit 0; given
+the path of an earlier commit's script, it runs on that),
 and its sharpest regression is the same shape: the old and the new script dry-run and applied
 on copies of every journal in the portfolio at 40/20, the rolled trees byte for byte
-(2026-11-28, `rollover-splits-a-day`).
+(2026-11-28, `rollover-splits-a-day`), or each difference explained by a decision of the change
+(2026-12-29, `rollover-and-check-field-fixes`).
 The audit skill's `chain_budget.py` has the same shape: `harness/chain-fixture/gen_chain_fixture.py`
 writes a tree with exact sizes into scratch, and the script's output for its leaf must match
 `harness/chain-fixture/chain.expected.txt` byte for byte (2026-10-12, `always-on-budget`).
@@ -88,8 +90,10 @@ mode reading a watermark slot that names no rolled file as stated and marking a 
 padded past the budget; the check printing `-> M14` once the part's split-job line is dropped
 (the split's own note, Parts list and part headers never counted), reading a report's held
 promotions from five crafted report forms (a held section saying none, a held section with
-items, with and without the split-job line, a strict held line beside prose, prose alone), and
-refusing a listed part that is missing; and `-h` and `--help` on `sweep.py`, `rollover.py`,
+items, with and without the split-job line, a strict held line beside prose, prose alone), asking
+for a split line only while a target the hold names is past its size on disk (seven crafted
+projects), and refusing a listed part that is missing; the sources mode giving a journal of one day no
+order; and `-h` and `--help` on `sweep.py`, `rollover.py`,
 `journal_index.py` and `split_doc.py` (the usage on stdout, exit 0, nothing written), one PASS
 or FAIL line each; `--skills` runs it on another copy of the skills tree, such as a `git
 archive` of an earlier commit.

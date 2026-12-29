@@ -5,6 +5,36 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-12-29: **A rollover keeps the order, the budget and the index it finds; the check asks
+  for a split only while one is owed** (change `rollover-and-check-field-fixes`; three clauses of
+  skill text describe the scripts, no guidance changed). Found by seven field sweeps of that day
+  and by reproducing them (`docs/2026-12-29 - field-sweep-facts-reproduced.md`).
+
+  `rollover.py`:
+  - A journal of one day takes its order from what it states, in its live header and its rolled
+    files' heads, or is refused until `--order` says it. Before, a newest-first one rolled its
+    newest entries out and reported success. No field roll was misfiled.
+  - The live file is held to the budget with its header, note and undated units, so a newest day
+    splits when the file would stay past it; a file that must stay past it says why.
+  - After the letter `z` come `za`, `zb` and on; a day past `z` was refused.
+  - A rolled file's own head counts against the budget.
+
+  The index: a rollover inserts the sections `INDEX.md` lacks and leaves every other byte, a
+  heading or a header edited by hand included; `journal_index.py` still writes it whole. Both name
+  a Markdown file they do not index.
+
+  `sweep.py`: `--check` asks for M14's split line only while a target the hold names is past its
+  size on disk; holds that wait for an answer, or whose split is made, are counted. A journal of
+  one day is printed as "one day", no longer as "newest first".
+
+  The skills: M17's clause on the newest day; the maintain procedure runs `--check` before the
+  report is committed; SETUP's T5 says how a part of a split doc is split again.
+
+  Checked: 27 rollover cases and 34 sweep cases (20 and 5 of them fail on the scripts before),
+  every other script fixture unchanged. On copies of the portfolio's 38 journals at two budgets,
+  no entry lost or out of order, and each difference from the script before has its decision. The
+  largest field journal made whole again (2.5 MB, 837 entries) left a live file of 47.5 KB and six
+  rolled files past the budget before, 39.7 KB and none now.
 - 2026-11-29: **The sweep reads a split doc's parts, and the tools take `--help`** (change
   `maintain-tools-field-fixes`; one SKILL.md clause corrected, no guidance changed). Found by a consumer's maintain sweep of
   2026-11-28 on a split ROADMAP: the sources mode listed `ROADMAP/` as "7 parts" and marked none

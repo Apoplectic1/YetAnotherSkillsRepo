@@ -25,8 +25,14 @@ apparatus is not read as open lines: the index's split note (the paragraph split
 lines before its first `## ` heading (its title and header note). The report's held promotions (M14)
 are read from its sections whose heading names held or M14 (none when the first line says none, else
 its top-level items, at least one); a report with no such heading counts a line saying held only
-when it names M14, a promotion, a graduate or a target doc (a `.md` name). A report's watermark slot is read
-in both modes as --check reads it: a slot line naming no rolled file (`no rolled files`) is stated.
+when it names M14, a promotion, a graduate or a target doc (a `.md` name). A split line is asked for only
+while a target the holds name is past its size on disk: a doc past the budget, or a reference doc that is
+missing; where the heading or the line names M14, also an unsplit reference doc past half the budget, and
+a hold that names no target. The other holds (the split is made, or they wait for an answer) are counted
+only. A journal, a rolled file and a dated record named beside a target are its sources. --check is the
+run's own read-back, before its report is committed: a later run reads a closed report, whose
+portfolio-level graduate may have been placed since. A report's watermark slot is read in both modes as
+--check reads it: a slot line naming no rolled file (`no rolled files`) is stated.
 """
 import os
 import re
@@ -55,8 +61,9 @@ def dated(text):
     heads, bullets = DATED_HEAD.findall(text), DATED_BULLET.findall(text)
     dates, form = (heads, 'dated headings') if len(heads) >= len(bullets) else (bullets, 'dated bullets')
     order = ''
-    if len(dates) >= 2:
-        order = ', newest first' if dates[0] >= dates[-1] else ', oldest first'
+    if len(dates) >= 2:  # one day has no order to read here: rollover.py takes it from what the journal states
+        order = ', newest first' if dates[0] > dates[-1] else ', oldest first' if dates[0] < dates[-1] \
+            else ', one day' if len(set(dates)) == 1 else ', no order in its dates'
     return len(dates), form, order
 
 
@@ -101,15 +108,16 @@ HELD_NAMES = re.compile(r'\bM14\b|promotion|promoted|graduate|\.md\b', re.I)  # 
 
 
 def held_promotions(text):
-    """The held promotions a report records (M14). A heading at any level that names held as a word or
-    M14 opens a section, to the next heading of its level or above; the holds are read from those
-    sections alone: a section whose first non-blank line says none, no or nothing (NEGATED) holds none,
-    another holds its top-level list items, at least one. With no such heading, a line counts when it
-    carries held as a word and names M14, a promotion, a graduate or a target doc (a `.md` name), and is
-    no heading and not negated:
-    plain prose ("`main` is held") never counts."""
+    """The held promotions a report records (M14): (their count, [(names M14, text)], one per held
+    section or per line). A heading at any level that names held as a word or M14 opens a section, to
+    the next heading of its level or above; the holds are read from those sections alone: a section
+    whose first non-blank line says none, no or nothing (NEGATED) holds none, another holds its
+    top-level list items, at least one. With no such heading, a line counts when it carries held as a
+    word and names M14, a promotion, a graduate or a target doc (a `.md` name), and is no heading and
+    not negated: plain prose ("`main` is held") never counts. Such a line's text is its whole list item
+    or paragraph, since the target may sit on a wrapped line."""
     lines = [l.rstrip('\r') for l in text.split('\n')]
-    total, found, i = 0, False, 0
+    total, found, blocks, i = 0, False, [], 0
     while i < len(lines):
         if not HELD_HEAD.match(lines[i]):
             i += 1
@@ -121,11 +129,55 @@ def held_promotions(text):
         first = next((l for l in body if l.strip()), '')
         if first and not NEGATED.search(first):
             total += max(1, sum(1 for l in body if ITEM.match(l)))
+            blocks.append(('M14' in lines[i], '\n'.join(body)))
         i = j
     if found:
-        return total
-    return len([l for l in lines if re.search(r'\bheld\b', l, re.I) and HELD_NAMES.search(l)
-                and not l.lstrip().startswith('#') and not NEGATED.search(l)])
+        return total, blocks
+    for i, l in enumerate(lines):
+        if re.search(r'\bheld\b', l, re.I) and HELD_NAMES.search(l) and not l.lstrip().startswith('#') \
+                and not NEGATED.search(l):
+            a, b = i, i + 1
+            while a > 0 and lines[a - 1].strip() and not ITEM.match(lines[a]) and not HEADING.match(lines[a - 1]):
+                a -= 1
+            while b < len(lines) and lines[b].strip() and not ITEM.match(lines[b]) and not HEADING.match(lines[b]):
+                b += 1
+            item = '\n'.join(lines[a:b])
+            total += 1
+            blocks.append(('M14' in item, item))
+    return total, blocks
+
+
+def named_targets(d, text):
+    """The documents a hold's text names as [(path, bytes or None when missing)]: a reference doc of the
+    set, on disk or not, and any other `.md` under D that exists. A journal, its rolled files and a dated
+    record are where a hold comes from, not where it lands."""
+    ticked = [m.group(1) for m in re.finditer(r'`([^`\n]+?\.md)\b[^`\n]*`', text)]
+    plain = re.findall(r'[\w./-]+\.md\b', re.sub(r'`[^`\n]*`', ' ', text))
+    out = {}
+    for tok in ticked + plain:
+        r = os.path.normpath(tok).replace(os.sep, '/')
+        steps = r.split('/')
+        if os.path.isabs(tok) or steps[0] in ('..', 'NOTEBOOK', 'CHANGELOG') + tuple(JOURNALS) or any(DATED_NAME.match(x) for x in steps):
+            continue
+        p = os.path.join(d, r)
+        if os.path.isfile(p):
+            out[r] = os.path.getsize(p)
+        elif r in TARGETS:
+            out[r] = None
+    return list(out.items())
+
+
+def split_owed(d, blocks, budget):
+    """Is a split job still pending for these holds: is a target they name past its size today (M9, M14)?"""
+    for m14, text in blocks:
+        targets = named_targets(d, text)
+        if m14 and not targets:
+            return True
+        for r, n in targets:
+            unsplit = r in TARGETS and not os.path.isdir(os.path.join(d, r[:-3]))
+            if n is None or n > (budget // 2 if m14 and unsplit else budget):
+                return True
+    return False
 
 
 def sources(d, budget, say):
@@ -290,7 +342,7 @@ def roadmap_text(d):
     return out
 
 
-def check(d, report, say):
+def check(d, report, budget, say):
     if report is None:
         rs = reports(d)
         if not rs:
@@ -318,11 +370,12 @@ def check(d, report, say):
             + ('' if lines else ' -> M13 (one line per surviving bug, or one line pointing at the report)'))
     else:
         say('  flag-code-bug in the report: none')
-    held = held_promotions(t)
+    held, blocks = held_promotions(t)
     if held:
         lines = [l for l in roadmap.split('\n') if re.search(r'split', l, re.I) and re.search(r'T5|split_doc|by `##`|topic', l, re.I)]
         say(f'  held promotions: {held} line(s) saying held; ROADMAP lines naming a split job (T5, split_doc.py): {len(lines)}'
-            + ('' if lines else ' -> M14 (one open line naming the pending split job and its shape)'))
+            + ('' if lines else ' -> M14 (one open line naming the pending split job and its shape)' if split_owed(d, blocks, budget)
+               else ' (no target they name is past its size today: no split is owed)'))
     else:
         say('  held promotions: none mentioned')
     port = count(t, r'flag-and-ask|portfolio-level')
@@ -362,7 +415,7 @@ def main(argv):
         out.append(line)
     say.out = out
     if checking:
-        check(d, report, say)
+        check(d, report, budget, say)
     else:
         sources(d, budget, say)
     print('\n'.join(out))
