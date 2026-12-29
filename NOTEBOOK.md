@@ -10,8 +10,7 @@ existing example: the 2026-06-29 audit worker-model benchmark).
   Linux, by `strace`: 3 opens and none reported). `--untracked-files=no` with the exclusion opens
   nothing, nor does `git ls-files --others -x /<dir>/`. About the test: an audit hook sees only
   Python, so git needs its own witness; the first log had CRLF endings and missed a listing of the
-  directory itself (each checker now has a run that must see the leak); MSYS rewrote `-x /Retired/`
-  typed in the shell, so a query that works looked broken.
+  directory itself (each checker now has a run that must see the leak).
 - 2026-12-29: **Eleven facts from seven field sweeps, all reproduced; a twelfth found beside
   them** (record `docs/2026-12-29 - field-sweep-facts-reproduced.md`). The five on the CLI are
   in `.claude/rules/openspec.md`, the one on audit fix texts in the ROADMAP's AUDIT item, the
