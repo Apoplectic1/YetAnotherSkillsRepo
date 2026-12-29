@@ -23,4 +23,25 @@ line); the router's trigger names this file.
   longer than 500 characters raises one ("Requirement text is very long (>500
   characters)"; seen at CLI 2.0.0, read again at 2.2.0 on 2026-11-29): keep a requirement's
   text under 500 characters with its examples and edge cases in scenarios, or validate
-  without `--strict`. (Field origin: a consumer repository's journal, 2026-11-12.)
+  without `--strict`. (Field origin: a consumer repository's journal, 2026-11-12.) In a
+  change, a MODIFIED requirement past 500 raises it only when its text is longer than the main
+  spec's (600 to 600 or to 590 passes, 600 to 601 fails), so a change can pass `--strict`
+  while the main spec it leaves still fails. (Tried at CLI 2.4.1 on 2026-12-29; field origin:
+  a consumer repository's maintain report of that day.)
+- `openspec archive` has no strict form (`--strict` is an unknown option; its one validation
+  switch is `--no-validate`) and archives a change that only `validate --strict` fails: run
+  `openspec validate <name> --strict` before it. (Tried at CLI 2.4.1 on 2026-12-29; field
+  origin: a consumer repository's maintain report, 2026-11-28, at 2.1.1.)
+- One delta may rename and modify a requirement: the MODIFIED block carries the **new** name
+  (the old one is refused) and the requirement keeps its place in the spec. (Tried at CLI
+  2.4.1 on 2026-12-29; field origin: a consumer repository's maintain report of that day.)
+- **Two open changes that modify one requirement: the second archive replaces the first's
+  text, with no warning** (a MODIFIED block is the whole requirement, and `validate --changes
+  --strict` passes both). The CLI refuses only when the first added a scenario that the second
+  lacks. After the first archives, rewrite the second's block from the main spec. (Tried at
+  CLI 2.4.1 on 2026-12-29; field origin: two designs of a consumer repository that planned
+  around it.)
+- A scenario leaves by a REMOVED and an ADDED requirement, since MODIFIED refuses the drop:
+  the ADDED one needs a new name (one name in both is refused), and it lands at the **end** of
+  the spec. To keep its name or its place, edit the main spec directly. (Tried at CLI 2.4.1 on
+  2026-12-29; field origin: a consumer repository's journal, 2026-12-03, at 2.3.0.)

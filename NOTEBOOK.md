@@ -5,6 +5,15 @@ observations that don't warrant a standalone dated note. Newest at the top. Subs
 records go to `docs/YYYY-MM-DD - <name>.md` (older ones keep `YYYY-MM-DD-<slug>.md`;
 existing example: the 2026-06-29 audit worker-model benchmark).
 
+- 2026-12-29: **Eleven facts from seven field sweeps, all reproduced; a twelfth found beside
+  them** (record `docs/2026-12-29 - field-sweep-facts-reproduced.md`). The five on the CLI are
+  in `.claude/rules/openspec.md`, the one on audit fix texts in the ROADMAP's AUDIT item, the
+  scripts' in a ROADMAP item of their own, their fixes waiting for the owner. The twelfth is
+  the worst: `rollover.py` takes a journal's order from its first and last dates, so a
+  newest-first journal of one day rolls its newest entries out and reports success. No fixture
+  had one day alone. Two of the facts blamed the wrong part: the index rewrite loses no line
+  the tool wrote (the lost ones were written by hand, after the letters ran out at z), and
+  `split_doc.py`'s refusal is its contract (the skill never says how a part is split again).
 - 2026-11-25: **OpenSpec 2.2's `openspec` router does not take "what's next?" from
   whats-next** (no change; a selection RED with no fail). CLI 2.2.0 installs a router skill
   in every OpenSpec repo, its description claiming "where a change stands or what to do

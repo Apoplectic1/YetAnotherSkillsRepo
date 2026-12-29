@@ -64,6 +64,10 @@ section closed 2026-07-07 with nothing open.
   - Keep the lens that reads the docs against the code: the findings worth most were code
     defects the docs exposed (scripts reporting figures they had not measured, a test judge
     that passed a target that did nothing, a lock-order inversion), reported and not fixed.
+  - After the last round, check every fix text against the code before the sheet goes to the
+    owner: no round reads the last round's fix texts (added 2026-12-29). In the larger audit the
+    later rounds disputed 83 earlier fix texts and the last check corrected 57; the other
+    audit's re-check, after its apply, corrected six.
 
   The field figures behind it, from the larger of the two: rounds 1, 2 and 3 raised 277, 226
   and 50 new flags for 5.5M, 5.4M and 2.8M worker tokens, so the third round returned about
@@ -71,6 +75,17 @@ section closed 2026-07-07 with nothing open.
   low; 20.2M tokens with the merges, checks and apply. What the skill would change is full
   mode's stop rule (a round cap by default, the loop until dry an opt-in) and the sheet's
   form for lows; a change of its own, with the harness.
+- **The rollover, the report check and the re-split: six findings, no script edited yet**
+  (2026-12-29, from seven field sweeps; each reproduced in `docs/2026-12-29 -
+  field-sweep-facts-reproduced.md`; the owner has the plan). In the order of what each costs:
+  - `rollover.py` reads a newest-first journal of one day backwards: it rolls the newest
+    entries and keeps the oldest live, with no error.
+  - It leaves a live file past its budget when the newest day alone is under it.
+  - It refuses a day past the letter z, and the index rewrite then drops the files named `za`
+    on by hand and any heading written by hand.
+  - A rolled file's own head can take it past the budget.
+  - `sweep.py --check` asks for a split line when a hold is not for size, or its split is made.
+  - SETUP's T5 does not say how a part of a split doc is split again.
 - **Deferred until a second skill family onboards** (decided 2026-07-10: flat `skills/` stays):
   restructure into per-family dirs (`skills/docs-architecture/…`) — requires deploy.sh
   two-level glob + prune re-verify, README/CLAUDE/ARCHITECTURE link updates, one commit.
