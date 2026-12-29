@@ -5,6 +5,13 @@ observations that don't warrant a standalone dated note. Newest at the top. Subs
 records go to `docs/YYYY-MM-DD - <name>.md` (older ones keep `YYYY-MM-DD-<slug>.md`;
 existing example: the 2026-06-29 audit worker-model benchmark).
 
+- 2026-12-29: **An exclusion in a `git status` pathspec hides a directory from the output and
+  still opens it when it is tracked** (git 2.56.1 on Windows, by denying the listing; 2.34.1 on
+  Linux, by `strace`: 3 opens and none reported). `--untracked-files=no` with the exclusion opens
+  nothing, nor does `git ls-files --others -x /<dir>/`. About the test: an audit hook sees only
+  Python, so git needs its own witness; the first log had CRLF endings and missed a listing of the
+  directory itself (each checker now has a run that must see the leak); MSYS rewrote `-x /Retired/`
+  typed in the shell, so a query that works looked broken.
 - 2026-12-29: **Eleven facts from seven field sweeps, all reproduced; a twelfth found beside
   them** (record `docs/2026-12-29 - field-sweep-facts-reproduced.md`). The five on the CLI are
   in `.claude/rules/openspec.md`, the one on audit fix texts in the ROADMAP's AUDIT item, the

@@ -75,6 +75,11 @@ files from the current script first. Its `survey.py`, run on
 baselined copies (the harness recipe) of the base TidePool, the reefstack root and the
 `s8-field` variant with `--root <copy> --global none --memory none`, must print
 `harness/survey-fixture/<name>.expected.txt` byte for byte (2026-10-12, `setup-tools-first`).
+`python harness/survey-fixture/check_survey.py [<scratch dir>] [--skills <skills dir>]` builds the
+copies, runs those three, and holds `--skip` to the same as `scope.py`'s below; since the audit hook
+does not see what git does, the git commands the script started run again while listing the skipped
+directory is denied, and git's warning is the sign that it went in (2026-12-29,
+`setup-survey-skips-directories`).
 The audit skill's `scope.py`, run the same way on baselined copies of the base TidePool, the
 reefstack `audit-scope` variant from `PulseMonitor/` (`--root` the copy's root) and the
 `fat-chain` root, must print `harness/scope-fixture/<name>.expected.txt` byte for byte

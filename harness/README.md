@@ -112,7 +112,12 @@ must never be audited, graduated, or edited as if they were this repo's docs.
 - `survey-fixture/` (2026-10-12, `setup-tools-first`): `survey.py`'s expected output on
   baselined copies of the base TidePool, the reefstack root and the `s8-field` variant
   (`--root <copy> --global none --memory none`), byte-exact; the baseline commit is what
-  makes "git: clean tree" true.
+  makes "git: clean tree" true. Since 2026-12-29 (`setup-survey-skips-directories`)
+  `check_survey.py` builds and runs the three, the `--skip` cases (the git commands the script
+  starts run again while listing the skipped directory is denied), a damaged index and the
+  refusals. A script-level check, no subagent run.
+- `probe.py` (2026-12-29): what `check_scope.py` and `check_survey.py` share, the trees built in
+  scratch and the log of what a script listed, opened and started.
 - `scope-fixture/` (2026-10-12, `audit-tools-first`): `scope.py`'s expected output on
   baselined copies of the base TidePool, the `audit-scope` variant from `PulseMonitor/`
   (`--root` the copy's root, so the ancestor router is found) and the `fat-chain` root,

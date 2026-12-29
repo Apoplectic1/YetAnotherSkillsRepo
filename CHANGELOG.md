@@ -5,6 +5,26 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-12-29: **The survey can be kept out of a directory, git included** (change
+  `setup-survey-skips-directories`; one sentence of skill text). The gap the entry below named:
+  run from an umbrella that holds a repository no session may read, `survey.py` walked it and named
+  it as a sub-project.
+
+  `survey.py --skip <dir>`, repeatable, means what it means in `scope.py`, with the same refusals.
+  What the survey adds is the `git status` it runs:
+  - Git opens a directory the surveyed repository tracks even when a pathspec excludes it, and it
+    follows a junction. So under `--skip` the state comes from two queries that stay out: the
+    tracked changes with the directory excluded, and the untracked paths with it ignored.
+  - A git query that fails is now reported. A damaged index read as "clean tree".
+
+  Without the option the output on a copy of this repository is the same byte for byte, clean and
+  dirty. `--help` prints to stdout and exits 0.
+
+  Checked: `harness/survey-fixture/check_survey.py`, new, runs the three byte-exact fixtures and
+  21 cases (18 fail on the script before; the other three show the directory entered without the
+  option); a version that used git's exclusion alone fails four. `check_scope.py` gains a link to a directory
+  that holds the skipped one, which the deployed `scope.py` already passed. No reps: the sentence is
+  the audit's, at the same step.
 - 2026-12-29: **The scope step can be kept out of a directory** (change
   `audit-scope-skips-directories`; one sentence of skill text). Asked for by a consumer tree that
   holds a retired repository no session may list, search or read: `scope.py`, run from a sibling,

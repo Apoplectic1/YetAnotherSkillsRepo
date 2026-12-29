@@ -8,8 +8,8 @@ archive` of an earlier commit). Cases:
 - the three fixtures held byte for byte to <name>.expected.txt here: the base TidePool, the
   audit-scope variant from PulseMonitor/, the fat-chain root;
 - --skip, on umbrellas built in scratch (a router, the launch repository, a retired sibling, an
-  open one). Each case reads the report and what the process touched: a sitecustomize.py put on
-  PYTHONPATH logs every directory listed and file opened, by the script and its child processes.
+  open one). Each case reads the report and what the process touched: ../probe.py logs
+  every directory listed and file opened, by the script and its child processes.
   The first case runs without --skip and must see the retired sibling in both, so a blind probe
   fails;
 - the refusals: an error, no report, nothing listed; and -h / --help, the usage.
@@ -17,13 +17,15 @@ Prints one PASS or FAIL line per case; exits 0 when every case passes.
 """
 import os
 import shutil
-import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, '..', '..'))
 HARNESS = os.path.join(REPO, 'harness')
+sys.path.insert(0, HARNESS)
+from probe import Probe, link, rd, under  # noqa: E402
+
 argv = sys.argv[1:]
 SKILLS = os.path.join(REPO, 'skills')
 if '--skills' in argv:
@@ -36,20 +38,8 @@ os.makedirs(ROOT, exist_ok=True)
 SCOPE = os.path.join(SKILLS, 'docs-architecture-audit', 'scope.py')
 QUIET = ['--global', 'none', '--memory', 'none']
 failed = 0
-
-PROBE = os.path.join(ROOT, 'probe')
-LOG = os.path.join(ROOT, 'touched.log')
-os.makedirs(PROBE, exist_ok=True)
-with open(os.path.join(PROBE, 'sitecustomize.py'), 'w', encoding='utf-8', newline='') as f:
-    f.write('''import os, sys
-_log = os.environ.get('SCOPE_TOUCH_LOG')
-if _log:
-    _fd = os.open(_log, os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, 'O_BINARY', 0))
-    def _hook(event, args):
-        if event in ('os.scandir', 'os.listdir', 'open') and args and isinstance(args[0], str):
-            os.write(_fd, f'{event}\\t{os.path.abspath(args[0])}\\n'.encode('utf-8', 'replace'))
-    sys.addaudithook(_hook)
-''')
+probe = Probe(ROOT)
+fresh, tree = probe.fresh, probe.tree
 
 
 def case(label, good, detail=''):
@@ -60,50 +50,8 @@ def case(label, good, detail=''):
         print('   ' + detail.replace('\n', '\n   ')[:3000])
 
 
-def rd(p):
-    return open(p, encoding='utf-8', newline='').read()
-
-
-def fresh(name):
-    d = os.path.join(ROOT, name)
-    if os.path.exists(d):
-        shutil.rmtree(d)
-    return d
-
-
-def tree(name, files):
-    """A directory of ROOT holding files, a dict of relative path to text."""
-    d = fresh(name)
-    for p, text in files.items():
-        q = os.path.join(d, *p.split('/'))
-        os.makedirs(os.path.dirname(q), exist_ok=True)
-        with open(q, 'w', encoding='utf-8', newline='') as f:
-            f.write(text)
-    return d
-
-
 def run(cwd, *args):
-    """scope.py in cwd: exit code, report, error text, and the (event, path) pairs of what it touched."""
-    if os.path.exists(LOG):
-        os.remove(LOG)
-    env = dict(os.environ, PYTHONPATH=PROBE, SCOPE_TOUCH_LOG=LOG)
-    r = subprocess.run([sys.executable, SCOPE, *args], capture_output=True, cwd=cwd, env=env,
-                       encoding='utf-8', errors='replace')
-    return r.returncode, r.stdout, r.stderr, [tuple(l.split('\t', 1)) for l in rd(LOG).split('\n') if l]
-
-
-def under(touched, *dirs):
-    roots = [os.path.normcase(os.path.abspath(x)) for x in dirs]
-    return [f'{e} {p}' for e, p in touched
-            if any(os.path.normcase(p) == r or os.path.normcase(p).startswith(r + os.sep) for r in roots)]
-
-
-def link(target, at):
-    if os.name == 'nt':
-        import _winapi
-        _winapi.CreateJunction(target, at)
-    else:
-        os.symlink(target, at, target_is_directory=True)
+    return probe.run(SCOPE, cwd, *args)
 
 
 # the fixtures, byte for byte
@@ -190,6 +138,11 @@ skip_case('--skip: a link in the launch directory that leads there',
           *run(os.path.join(j, 'Launch'), '.', '--root', j, *QUIET, '--skip', '../Retired'), ['Retired', 'board/'],
           [os.path.join(j, 'Retired'), os.path.join(j, 'Launch', 'board')],
           '  citations into a skipped directory: 1, not checked\n')
+h = tree('linked-above', {'Out/' + k if k.startswith('Retired') else k: v for k, v in BASE.items()} | {'Out/clocks.md': '# C\n'})
+link(os.path.join(h, 'Out'), os.path.join(h, 'Launch', 'all'))
+skip_case('--skip: a link to a directory that holds it, the rest of that directory still read',
+          *run(os.path.join(h, 'Launch'), '.', '--root', h, *QUIET, '--skip', '../Out/Retired'), ['Retired'],
+          [os.path.join(h, 'Out', 'Retired'), os.path.join(h, 'Launch', 'all', 'Retired')], ONE)
 
 # directories inside the launch directory, each one the script lists by name
 i = tree('inside', BASE | {

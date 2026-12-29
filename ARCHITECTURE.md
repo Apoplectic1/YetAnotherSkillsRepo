@@ -18,7 +18,8 @@ design doc: `docs/docs-architecture-design.md`.
   `split_doc.py --check`), and `docs-architecture-setup/` carries
   `split_doc.py` (the reference-doc split, T5: the parts, the index with a written line per
   part, `--reindex`, and `--check`, the stale-index test) and `survey.py` (the survey step:
-  one line per finding with the rule it keys; it runs `split_doc.py --check` beside it and
+  one line per finding with the rule it keys; `--skip <dir>` as in `scope.py`, held to the git
+  it runs too; it runs `split_doc.py --check` beside it and
   `chain_budget.py` from beside the audit skill, so the two skills deploy side by side); the
   pilot's copies under
   `docs/2026-09-26 - journal-rollover/` are the frozen record of the first run.

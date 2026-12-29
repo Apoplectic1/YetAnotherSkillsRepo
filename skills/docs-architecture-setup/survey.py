@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Survey a project's tree against the docs-architecture-setup rules, one line per finding.
 
-python survey.py [<dir>] [--budget-kb 40] [--root <dir>] [--global <file>|none] [--memory <file>|none]
+python survey.py [<dir>] [--skip <dir>]... [--budget-kb 40] [--root <dir>] [--global <file>|none]
+                 [--memory <file>|none]
 
 Each line states what a rule keys on and ends with the rule (-> S5, -> T5, ...) when it is a
 finding; an inventory line carries no arrow. Detection only: the content tests (S7's reference
 content, S8's breadth and stability, a charter's honesty) are the reader's. The chain row comes
 from chain_budget.py beside the audit skill when it is found; --root, --global and --memory pass
 through to it. Paths are relative to <dir>. A report, never a change.
+
+--skip <dir>, repeatable, names a directory that is off limits: nothing at or beneath it is listed
+or opened, by this script or by the git it runs, directly or through a link; the report counts it,
+and names it only where it quotes a line of the project's own docs. The chain row still measures
+what the harness itself loads at launch. A --skip that is not a directory or that holds the launch
+directory is refused, as is an argument not listed here. Directories are read against the current
+directory.
 """
 import os
 import re
@@ -66,10 +74,61 @@ def dated(text):
     return len(dates), form, order
 
 
-def subprojects(d):
+class Disk:
+    """The disk tests of a run, each false or empty at or beneath a directory in skip. A path is compared as written
+    first, so a plain path into one is never touched, then with links resolved. (scope.py of the audit skill has
+    the same gate; each script runs without the other's skill.)"""
+    def __init__(self, skip):
+        self.written = [os.path.normcase(os.path.abspath(s)) for s in skip]
+        self.real = [os.path.normcase(os.path.realpath(s)) for s in skip]
+
+    def skipped(self, p):
+        def under(q, roots):
+            q = os.path.normcase(q)
+            return any(q == r or q.startswith(r.rstrip(os.sep) + os.sep) for r in roots)
+        return bool(self.written) and (under(os.path.abspath(p), self.written) or under(os.path.realpath(p), self.real))
+
+    def isfile(self, p):
+        return not self.skipped(p) and os.path.isfile(p)
+
+    def isdir(self, p):
+        return not self.skipped(p) and os.path.isdir(p)
+
+    def listing(self, p):
+        return sorted(os.listdir(p)) if self.isdir(p) else []
+
+    def walk(self, d):
+        """os.walk, a skipped directory dropped before it is entered or named."""
+        for cur, dirs, files in os.walk(d):
+            dirs[:] = [x for x in dirs if not self.skipped(os.path.join(cur, x))]
+            yield cur, dirs, files
+
+    def barred(self, d):
+        """The directories beneath d that git must be told to stay out of, by the names the tree has for them: each
+        skipped one, and each link to a directory that holds one. No link and no nested repository is descended
+        into (git does not enter the second)."""
+        found = []
+        for cur, dirs, _ in os.walk(d):
+            inside, base = [], os.path.realpath(cur)
+            if cur == d or not os.path.exists(os.path.join(cur, '.git')):
+                for x in dirs:
+                    p = os.path.join(cur, x)
+                    if self.skipped(p):
+                        found.append(p)
+                        continue
+                    real = os.path.normcase(os.path.realpath(p))
+                    if real == os.path.normcase(os.path.join(base, x)):
+                        inside += [x] if x != '.git' else []
+                    elif any(r.startswith(real.rstrip(os.sep) + os.sep) for r in self.real):
+                        found.append(p)
+            dirs[:] = inside
+        return found
+
+
+def subprojects(d, disk):
     """Directories up to two levels down with their own router or repository; not descended into."""
     found = []
-    for cur, dirs, files in os.walk(d):
+    for cur, dirs, files in disk.walk(d):
         dirs[:] = sorted(x for x in dirs if not x.startswith('.') and x not in EXCLUDED)
         if cur != d and ('CLAUDE.md' in files or os.path.isdir(os.path.join(cur, '.git'))):
             found.append(cur)
@@ -80,10 +139,10 @@ def subprojects(d):
     return found
 
 
-def code_files(d, subs, depth):
+def code_files(d, disk, subs, depth):
     """Source files within `depth` directory levels, outside the sub-projects, exclusions and tooling; capped."""
     n, first, skip = 0, '', set(subs)
-    for cur, dirs, files in os.walk(d):
+    for cur, dirs, files in disk.walk(d):
         if cur != d and rel(cur, d).count('/') + 1 >= depth:
             dirs[:] = []
         dirs[:] = [x for x in dirs if not x.startswith('.') and x not in EXCLUDED and x not in TOOLING
@@ -97,16 +156,16 @@ def code_files(d, subs, depth):
     return n, first
 
 
-def shape_report(d, say):
+def shape_report(d, disk, say):
     """'project', 'container' or 'either': a manifest or reference docs at the root make a project; nothing
     first-party within two levels outside the sub-projects makes a container root; the rest is the router's call."""
-    subs = subprojects(d)
-    manifest = sorted(f for f in os.listdir(d)
+    subs = subprojects(d, disk)
+    manifest = sorted(f for f in disk.listing(d)
                       if f in MANIFESTS or os.path.splitext(f)[1].lower() in MANIFEST_EXT)
-    docs = [f for f in ('ARCHITECTURE.md', 'NOTEBOOK.md', 'VERIFICATION.md') if os.path.isfile(os.path.join(d, f))]
-    if os.path.isdir(os.path.join(d, 'docs')):
+    docs = [f for f in ('ARCHITECTURE.md', 'NOTEBOOK.md', 'VERIFICATION.md') if disk.isfile(os.path.join(d, f))]
+    if disk.isdir(os.path.join(d, 'docs')):
         docs.append('docs/')
-    n, first = code_files(d, subs, 2)
+    n, first = code_files(d, disk, subs, 2)
     count = '200+' if n >= 200 else str(n)
     if not subs:
         shape = 'project'
@@ -125,14 +184,17 @@ def shape_report(d, say):
         say(f'  a container root or a project: no manifest and no reference docs at the root, {count} source files '
             f'within two levels outside its {len(subs)} sub-projects (first: {first}); the router says which -> B4 or B3')
     for s in subs:
-        why = ('own CLAUDE.md' if os.path.isfile(os.path.join(s, 'CLAUDE.md')) else '')
-        if os.path.isdir(os.path.join(s, '.git')):
+        why = ('own CLAUDE.md' if disk.isfile(os.path.join(s, 'CLAUDE.md')) else '')
+        if disk.isdir(os.path.join(s, '.git')):
             why = (why + ' and .git') if why else 'own .git'
         say(f'  sub-project {rel(s, d)}/ ({why}) -> B3 flag-and-skip')
+    if disk.written:
+        n = len(disk.written)
+        say(f'  skipped by --skip: {n} director{"y" if n == 1 else "ies"}, never listed or opened')
     return subs, shape
 
 
-def set_report(d, shape, say):
+def set_report(d, disk, shape, say):
     present = []
     container, either = shape == 'container', shape == 'either'
     absent_set = ('absent (B4: not at a container root)' if container
@@ -140,7 +202,7 @@ def set_report(d, shape, say):
                   if either else 'missing -> S5 (create it charter\'d-thin)')
     for f in SET + CONDITIONAL:
         p = os.path.join(d, f)
-        if os.path.isfile(p):
+        if disk.isfile(p):
             present.append(f)
             t = read(p)
             if f == 'README.md':
@@ -157,13 +219,13 @@ def set_report(d, shape, say):
         else:
             say(f'  {f:16} {"":>9}   absent (conditional)')
     docs = os.path.join(d, 'docs')
-    if os.path.isdir(docs):
+    if disk.isdir(docs):
         say(f'  {"docs/":16} {"":>9}   present' + (' -> B4 (a container root keeps no journal)' if container else ''))
-    else:
+    elif not disk.skipped(docs):  # a skipped one is neither present nor missing
         say(f'  {"docs/":16} {"":>9}   ' + (absent_set if shape != 'project'
                                              else 'missing -> S5 (the journal\'s dated records; git tracks no empty directory, so it is created on first use and the router states the pattern)'))
-    for f in sorted(x for x in os.listdir(d) if x.endswith('.md') and x not in SET + CONDITIONAL
-                    and os.path.isfile(os.path.join(d, x))):
+    for f in sorted(x for x in disk.listing(d) if x.endswith('.md') and x not in SET + CONDITIONAL
+                    and disk.isfile(os.path.join(d, x))):
         b = os.path.getsize(os.path.join(d, f))
         say(f'  {f:16} {kb(b):>9}   outside the set'
             + (' -> B5 if the project is code-light (a design slot), else its charter home' if b >= 20 * 1024
@@ -171,7 +233,7 @@ def set_report(d, shape, say):
     return present
 
 
-def router_report(d, text, present, say):
+def router_report(d, disk, text, present, say):
     lines = text.count('\n') + (0 if text.endswith('\n') else 1)
     say(f'  CLAUDE.md {lines} lines, {kb(len(text.encode("utf-8")))}'
         + (f' [over {LINE_GUIDANCE} lines] -> S8' if lines > LINE_GUIDANCE else ''))
@@ -182,26 +244,26 @@ def router_report(d, text, present, say):
         + (f'; does not name: {", ".join(unnamed)} -> T4' if unnamed else ''))
     m = re.search(r'YYYY-MM-DD[^`\s)]*', text)
     say(f'  dated-record pattern stated: `{m.group(0)}`' if m else '  dated-record pattern not stated -> T4')
-    excl = [x for x in EXCLUDED if os.path.isdir(os.path.join(d, x))]
+    excl = [x for x in EXCLUDED if disk.isdir(os.path.join(d, x))]
     if excl:
         noted = [x for x in excl if x in text]
         unnoted = [x for x in excl if x not in text]
         say(f'  exclusions present: {", ".join(x + "/" for x in excl)}; noted in the router: {", ".join(noted) or "none"}'
             + (f'; not noted: {", ".join(unnoted)} -> B1' if unnoted else ''))
-    if os.path.isdir(os.path.join(d, 'openspec', 'changes', 'archive')):
+    if disk.isdir(os.path.join(d, 'openspec', 'changes', 'archive')):
         marked = 'changes/archive' in text or 'design.md' in text
         say('  archived openspec design docs marked as records the maintain sweep reads: ' + ('yes' if marked else 'no -> B1'))
     rules_dir = os.path.join(d, '.claude', 'rules')
-    if os.path.isdir(rules_dir):
-        for f in sorted(x for x in os.listdir(rules_dir) if x.endswith('.md')):
+    if disk.isdir(rules_dir):
+        for f in [x for x in disk.listing(rules_dir) if x.endswith('.md')]:
             t = read(os.path.join(rules_dir, f))
             scoped = t.startswith('---') and bool(re.search(r'^paths:', t, re.M))
             say(f'  rule file .claude/rules/{f}: '
                 + ('path-scoped' if scoped else 'always-on (no paths:, loads at launch) -> S8')
                 + (', named in the router' if f in text else ', not named in the router -> S8'))
     skills_dir = os.path.join(d, '.claude', 'skills')
-    if os.path.isdir(skills_dir):
-        names = sorted(x for x in os.listdir(skills_dir) if os.path.isfile(os.path.join(skills_dir, x, 'SKILL.md')))
+    if disk.isdir(skills_dir):
+        names = [x for x in disk.listing(skills_dir) if disk.isfile(os.path.join(skills_dir, x, 'SKILL.md'))]
         if names:
             say(f'  skills under .claude/skills/: {len(names)} ({", ".join(names[:6])}{", ..." if len(names) > 6 else ""})')
 
@@ -239,10 +301,10 @@ def split_check(doc):
     return found or [f'split_doc.py --check: {(r.stderr or r.stdout).strip()[:200]}']
 
 
-def journal_report(d, budget, say):
+def journal_report(d, disk, budget, say):
     for j in JOURNALS:
         p = os.path.join(d, j)
-        if not os.path.isfile(p):
+        if not disk.isfile(p):
             continue
         t = read(p)
         b = len(t.encode('utf-8'))
@@ -254,18 +316,18 @@ def journal_report(d, budget, say):
             line += '; no dated entries -> T1 (a journal rolls by date)'
         say(line)
         rolled = os.path.join(d, j[:-3])
-        if os.path.isdir(rolled):
-            files = [f for f in os.listdir(rolled) if f.endswith('.md') and f != 'INDEX.md']
+        if disk.isdir(rolled):
+            files = [f for f in disk.listing(rolled) if f.endswith('.md') and f != 'INDEX.md']
             say(f'  {j[:-3]}/ (rolled): {len(files)} files'
-                + ('' if os.path.isfile(os.path.join(rolled, 'INDEX.md')) else ', no INDEX.md -> T1 (journal_index.py)'))
+                + ('' if disk.isfile(os.path.join(rolled, 'INDEX.md')) else ', no INDEX.md -> T1 (journal_index.py)'))
     docs = os.path.join(d, 'docs')
-    if os.path.isdir(docs):
-        entries = sorted(os.listdir(docs))
-        files = [f for f in entries if f.endswith('.md') and os.path.isfile(os.path.join(docs, f))]
+    if disk.isdir(docs):
+        entries = disk.listing(docs)
+        files = [f for f in entries if f.endswith('.md') and disk.isfile(os.path.join(docs, f))]
         spaced = [f for f in files if re.match(r'\d{4}-\d{2}-\d{2} - ', f)]
         slug = [f for f in files if re.match(r'\d{4}-\d{2}-\d{2}-', f)]
         undated = [f for f in files if f not in spaced and f not in slug]
-        dirs = [f for f in entries if os.path.isdir(os.path.join(docs, f))]
+        dirs = [f for f in entries if disk.isdir(os.path.join(docs, f))]
         say(f'  docs/: {len(files)} records: `YYYY-MM-DD - <name>.md` {len(spaced)}, `YYYY-MM-DD-<slug>.md` {len(slug)}, '
             f'undated {len(undated)}'
             + (f' ({", ".join(undated[:4])}{", ..." if len(undated) > 4 else ""}) -> B2 (the stated pattern, '
@@ -275,10 +337,10 @@ def journal_report(d, budget, say):
             say('  docs/: two dated forms in use (the router\'s journal line decides which stands: B2)')
 
 
-def reference_report(d, budget, say):
+def reference_report(d, disk, budget, say):
     for r in REFERENCE:
         p = os.path.join(d, r)
-        if not os.path.isfile(p):
+        if not disk.isfile(p):
             continue
         t = read(p)
         b = len(t.encode('utf-8'))
@@ -287,8 +349,8 @@ def reference_report(d, budget, say):
         stem = r[:-3]
         sd = os.path.join(d, stem)
         stale = []
-        if os.path.isdir(sd):
-            parts = sorted(f for f in os.listdir(sd) if f.endswith('.md'))
+        if disk.isdir(sd):
+            parts = [f for f in disk.listing(sd) if f.endswith('.md')]
             listed = re.findall(r'\(`' + re.escape(stem) + r'/([^`]+)`', t)
             line += f'; split: {stem}/ holds {len(parts)} parts, the index lists {len(listed)}'
             stale = split_check(p)
@@ -303,7 +365,7 @@ def reference_report(d, budget, say):
         if len(stale) > 8:
             say(f'    ... {len(stale) - 8} more (split_doc.py --check)')
     p = os.path.join(d, 'ROADMAP.md')
-    if os.path.isfile(p):
+    if disk.isfile(p):
         t = read(p)
         for m in re.finditer(r'^## +(.*?)\s*$', t, re.M):
             if 'shipped' in m.group(1).lower() or 'history' in m.group(1).lower():
@@ -317,14 +379,14 @@ def reference_report(d, budget, say):
                        else ' -> A2 if the prose is a history (a digest keeps five lines)' if n == 0 and inline > 5 else ''))
 
 
-def ignore_report(d, subs, shape, say):
+def ignore_report(d, disk, subs, shape, say):
     """B6 is a container root's rule; a project with a nested repository gets the fact without the arrow."""
-    repos = [s for s in subs if os.path.isdir(os.path.join(s, '.git'))]
+    repos = [s for s in subs if disk.isdir(os.path.join(s, '.git'))]
     p = os.path.join(d, '.gitignore')
     if not repos:
         return
     b6 = ' -> B6 (name each one)' if shape != 'project' else ''
-    if not os.path.isfile(p):
+    if not disk.isfile(p):
         say(f'  no .gitignore over {len(repos)} nested repositories{b6}')
         return
     lines = [l.strip() for l in read(p).split('\n')]
@@ -348,10 +410,14 @@ def ignore_report(d, subs, shape, say):
             + (f' (unnamed: {", ".join(unnamed[:3])}{", ..." if len(unnamed) > 3 else ""}){b6}' if unnamed else ''))
 
 
-def git_report(d, say):
+def git_report(d, disk, say):
+    """The state of the tree. A directory tracked by the repository is opened by `git status` even when a pathspec
+    excludes it, so under --skip the count comes from two queries that stay out of one: the tracked changes with
+    each barred directory excluded, and the untracked paths with each one ignored."""
+    def git(*args):
+        return subprocess.run(['git', '-C', d, *args], capture_output=True, text=True, encoding='utf-8', errors='replace')
     try:
-        r = subprocess.run(['git', '-C', d, 'rev-parse', '--show-toplevel'], capture_output=True, text=True,
-                           encoding='utf-8', errors='replace')
+        r = git('rev-parse', '--show-toplevel')
     except OSError:
         say('  git: not available')
         return
@@ -361,20 +427,35 @@ def git_report(d, say):
         return
     if os.path.normcase(os.path.abspath(top)) != os.path.normcase(os.path.abspath(d)):
         say(f'  git: inside the repository at {top} (not its own)')
-    s = subprocess.run(['git', '-C', d, 'status', '--porcelain', '.'], capture_output=True, text=True,
-                       encoding='utf-8', errors='replace')
-    n = len([l for l in s.stdout.split('\n') if l.strip()])
+    if disk.written:
+        barred = [rel(p, d) for p in disk.barred(d)]
+        prefix = git('rev-parse', '--show-prefix').stdout.rstrip('\n')  # an ignore pattern's base is the repository's root
+        ignore = ['/' + re.sub(r'([\\*?\[])', r'\\\1', prefix + b) + '/' for b in barred]
+        queries = [git('status', '--porcelain', '--untracked-files=no', '--ignore-submodules=dirty', '--', '.',
+                       *[f':(exclude,literal){b}' for b in barred]),
+                   git('ls-files', '--others', '--exclude-standard', '--directory', '--no-empty-directory',
+                       *[a for i in ignore for a in ('-x', i)])]
+    else:
+        queries = [git('status', '--porcelain', '.')]
+    failed = next((q for q in queries if q.returncode), None)
+    if failed:
+        say(f'  git: the state was not read ({failed.stderr.strip()[:200]})')
+        return
+    n = len([l for q in queries for l in q.stdout.split('\n') if l.strip()])
     say('  git: clean tree' if n == 0 else f'  git: {n} changed or untracked paths -> S2 (commit first)')
 
 
 def main(argv):
     args = argv[1:]
     if '-h' in args or '--help' in args:
-        sys.exit(__doc__)
+        print(__doc__, end='')
+        return
 
     def opt(name, default=None):
         if name in args:
             i = args.index(name)
+            if i + 1 == len(args):
+                sys.exit(f'{name}: no value given')
             v = args[i + 1]
             del args[i:i + 2]
             return v
@@ -382,43 +463,55 @@ def main(argv):
 
     budget = int(opt('--budget-kb', '40')) * 1024
     glob_, memory, root_ = opt('--global'), opt('--memory'), opt('--root')
+    skip = []
+    while '--skip' in args:
+        skip.append(opt('--skip'))
+    unknown = [a for a in args if a.startswith('-')] or args[1:]
+    if unknown:
+        sys.exit(f'{" ".join(unknown)}: not an argument of survey.py (see --help)')
     d = os.path.abspath(args[0]) if args else os.getcwd()
     if not os.path.isdir(d):
         sys.exit(f'{d}: not a directory')
+    for s in skip:
+        if not os.path.isdir(s):
+            sys.exit(f'--skip {s}: not a directory (read against {os.getcwd()})')
+        if Disk([s]).skipped(d):
+            sys.exit(f'--skip {s}: holds the launch directory {d}')
+    disk = Disk(skip)
     out = []
     say = out.append
     say(f'docs-architecture-setup survey (budget {budget // 1024} KB per doc, {LINE_GUIDANCE} lines per always-on file; '
         'a line ending in -> <rule> is a finding)')
     say('')
     say('shape')
-    subs, shape = shape_report(d, say)
+    subs, shape = shape_report(d, disk, say)
     say('')
     say('the set')
-    present = set_report(d, shape, say)
+    present = set_report(d, disk, shape, say)
     say('')
     say('the router')
     rp = os.path.join(d, 'CLAUDE.md')
-    if os.path.isfile(rp):
-        router_report(d, read(rp), present, say)
+    if disk.isfile(rp):
+        router_report(d, disk, read(rp), present, say)
     else:
         say('  no CLAUDE.md -> T4 (write the router)')
     out.extend(chain_lines(d, glob_, memory, root_))
     say('')
     say('the journal')
     n0 = len(out)
-    journal_report(d, budget, say)
+    journal_report(d, disk, budget, say)
     if len(out) == n0:
         say('  none')
     say('')
     say('reference docs')
     n0 = len(out)
-    reference_report(d, budget, say)
+    reference_report(d, disk, budget, say)
     if len(out) == n0:
         say('  none')
     say('')
     say('the tree')
-    ignore_report(d, subs, shape, say)
-    git_report(d, say)
+    ignore_report(d, disk, subs, shape, say)
+    git_report(d, disk, say)
     print('\n'.join(out))
 
 

@@ -138,6 +138,8 @@ lines, and on the tests only a reader can make (S5's honesty, S7's content, S8's
 1. `python survey.py <dir>`: the shapes (B3 to B6), the set and each charter, what the
    router names and notes, the chain row, journals and reference docs past budget, embedded
    history, the ignore file, the git state. Act on its lines; the content tests are yours.
+   Where a router or the owner puts a directory off limits (a retired repository, say), add
+   `--skip <that directory>` from the first run, once for each: without it the script walks it.
 2. **Create/align** the enforced set, charter-guarded (S5, S6).
 3. **Write `CLAUDE.md`** as the router (T4; exclusions noted; the gotchas every session
    needs: S8).
