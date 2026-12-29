@@ -122,7 +122,9 @@ what a router block is, and whether a mismatch is drift or a contract are the wo
 ## Procedure
 1. `python scope.py <dir>`: the scope (R12 to R16), the chain row (R30), the structural
    findings (R25, a stale split index), the cross-reference seed (R19); in `release-close`
-   mode, `--lens release`.
+   mode, `--lens release`. Where a router or the owner puts a directory off limits (a retired
+   sibling, say), add `--skip <that directory>` from the first run, once for each: without it
+   the script lists the siblings.
 2. Fan out per-section workers and the cross-reference pass (R19, R22); collect schema'd
    flags. In a scoped mode (R29) the workers are the mode's one round.
 3. Merge + dedup (same location + claim = one flag; log what was dropped). Loop until dry,

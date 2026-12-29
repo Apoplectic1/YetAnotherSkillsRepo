@@ -82,11 +82,11 @@ section closed 2026-07-07 with nothing open.
 
 ## Recently shipped
 
+- 2026-12-29: **The scope step can be kept out of a directory** (change `audit-scope-skips-directories`; `scope.py --skip <dir>`, repeatable: never listed, opened or named, by a walk, a citation or a link, the citations into it counted; an unknown argument is refused; one sentence of the audit's step 1; `check_scope.py` runs every scope case)
 - 2026-12-29: **A rollover keeps the order, the budget and the index it finds; the check asks for a split only while one is owed** (change `rollover-and-check-field-fixes`; a one-day journal read in the order it states or refused, the live file and each rolled file held to the budget, letters past `z`, the index only added to, M14 judged against the target on disk; three clauses of skill text)
 - 2026-11-29: **The sweep reads a split doc's parts, and the tools take `--help`** (change `maintain-tools-field-fixes`; a part past the budget is marked, `--check` reads every part the index lists but not the split's apparatus, the index held to the budget, a "no rolled files" watermark stated, `-h`/`--help` prints the usage in all four tools; `check_sweep.py` runs every sweep case; one SKILL.md clause corrected)
 - 2026-11-28: **A dated heading makes a journal a heading journal** (change `rollover-reads-day-headings`; `rollover.py` no longer counts headings against bullets, `journal_index.py` keeps a date's comma and indents a dated bullet under its day; two fixture cases, no skill text changed)
 - 2026-11-28: **A day too large for a file splits at entry boundaries** (change `rollover-splits-a-day`; lettered pieces, letters continued, the newest day's older entries rolled; M17, T1, M18; RED 2/2, GREEN 4/4 rolled)
-- 2026-11-28: **`journal_index.py` indexes a day split into lettered files** (`2026-11-15a.md`; a fix, the fixture gains a split day, no other index changes)
 
 The full history, every shipped unit as a dated entry, is `CHANGELOG.md` (newest
 first).

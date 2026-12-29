@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Print what a docs-architecture audit of <dir> covers, one line per item with the rule it keys.
 
-python scope.py [<launch dir>] [--lens release] [--root <dir>] [--global <file>|none] [--memory <file>|none]
+python scope.py [<launch dir>] [--skip <dir>]... [--lens release] [--root <dir>] [--global <file>|none]
+                [--memory <file>|none]
 
 The scope (R12 to R16), the chain row (R30, through chain_budget.py beside this script), the
 structural findings a count can make (R25; a split index that no longer lists its parts), and
@@ -10,6 +11,14 @@ the reference docs that does not resolve. With --lens release, the lines in the 
 that carry the phrases a release leaves behind (R29). Detection only: a claim's modality, what a
 block of the router is, and whether a mismatch is drift or a contract are the workers' judgments.
 Paths are relative to <dir>. A report, never a change.
+
+An unresolved path is looked for in the sibling repositories too (the nearest ancestor with a
+CLAUDE.md, else the parent directory, three levels deep). --skip <dir>, repeatable, names a
+directory that is off limits: nothing at or beneath it is listed or opened, wherever it lies, by a
+walk, a citation or a link; the report counts it and the citations into it, and names it only where
+it quotes a line of the project's own docs. The chain row still measures what the harness itself
+loads at launch. A --skip that is not a directory or that holds the launch directory is refused, as
+is an argument not listed here. Directories are read against the current directory.
 """
 import os
 import re
@@ -55,6 +64,38 @@ def is_pathlike(tok):
     return '/' in tok or tok.lower().endswith(EXT)
 
 
+class Disk:
+    """The disk tests of a run, each false or empty at or beneath a directory in skip. A path is compared as written
+    first, so a plain path into one is never touched, then with links resolved."""
+    def __init__(self, skip):
+        self.written = [os.path.normcase(os.path.abspath(s)) for s in skip]
+        self.real = [os.path.normcase(os.path.realpath(s)) for s in skip]
+
+    def skipped(self, p):
+        def under(q, roots):
+            q = os.path.normcase(q)
+            return any(q == r or q.startswith(r.rstrip(os.sep) + os.sep) for r in roots)
+        return bool(self.written) and (under(os.path.abspath(p), self.written) or under(os.path.realpath(p), self.real))
+
+    def isfile(self, p):
+        return not self.skipped(p) and os.path.isfile(p)
+
+    def isdir(self, p):
+        return not self.skipped(p) and os.path.isdir(p)
+
+    def exists(self, p):
+        return not self.skipped(p) and os.path.exists(p)
+
+    def listing(self, p):
+        return sorted(os.listdir(p)) if self.isdir(p) else []
+
+    def walk(self, d):
+        """os.walk, a skipped directory dropped before it is entered or named."""
+        for cur, dirs, files in os.walk(d):
+            dirs[:] = [x for x in dirs if not self.skipped(os.path.join(cur, x))]
+            yield cur, dirs, files
+
+
 def ancestors(d, root_):
     """Parent directories carrying a CLAUDE.md, nearest first, up to --root (inclusive) or the drive root."""
     found, cur = [], os.path.dirname(d)
@@ -68,9 +109,9 @@ def ancestors(d, root_):
     return found
 
 
-def subprojects(d):
+def subprojects(d, disk):
     found = []
-    for cur, dirs, files in os.walk(d):
+    for cur, dirs, files in disk.walk(d):
         dirs[:] = sorted(x for x in dirs if not x.startswith('.') and x not in EXCLUDED)
         if cur != d and ('CLAUDE.md' in files or os.path.isdir(os.path.join(cur, '.git'))):
             found.append(cur)
@@ -81,11 +122,11 @@ def subprojects(d):
     return found
 
 
-def tree_index(d, depth=None):
+def tree_index(d, disk, depth=None):
     """Basename -> relative paths (files, and directories as 'name/'), for the rename-orphan check; .git and
     generated trees skipped, sub-projects and .claude/ included (a router names a sub-project's file, a rule file)."""
     index = {}
-    for cur, dirs, files in os.walk(d):
+    for cur, dirs, files in disk.walk(d):
         if depth is not None and cur != d and rel(cur, d).count('/') + 1 >= depth:
             dirs[:] = []
         dirs[:] = [x for x in dirs if x == '.claude' or (not x.startswith('.') and x not in EXCLUDED)]
@@ -110,11 +151,14 @@ def heading_in(text, heading):
 def main(argv):
     args = argv[1:]
     if '-h' in args or '--help' in args:
-        sys.exit(__doc__)
+        print(__doc__.strip())
+        return
 
     def opt(name, default=None):
         if name in args:
             i = args.index(name)
+            if i + 1 == len(args):
+                sys.exit(f'{name}: no value given')
             v = args[i + 1]
             del args[i:i + 2]
             return v
@@ -122,9 +166,21 @@ def main(argv):
 
     lens = opt('--lens')
     glob_, memory, root_ = opt('--global'), opt('--memory'), opt('--root')
+    skip = []
+    while '--skip' in args:
+        skip.append(opt('--skip'))
+    unknown = [a for a in args if a.startswith('-')] or args[1:]
+    if unknown:
+        sys.exit(f'{" ".join(unknown)}: not an argument of scope.py (see --help)')
     d = os.path.abspath(args[0]) if args else os.getcwd()
     if not os.path.isdir(d):
         sys.exit(f'{d}: not a directory')
+    for s in skip:
+        if not os.path.isdir(s):
+            sys.exit(f'--skip {s}: not a directory (read against {os.getcwd()})')
+        if Disk([s]).skipped(d):
+            sys.exit(f'--skip {s}: holds the launch directory {d}')
+    disk = Disk(skip)
     out = []
     say = out.append
     say('docs-architecture-audit scope (a line ending in -> <rule> names the rule that governs it)')
@@ -133,7 +189,7 @@ def main(argv):
     say('')
     say('the router')
     rp = os.path.join(d, 'CLAUDE.md')
-    router = read(rp) if os.path.isfile(rp) else ''
+    router = read(rp) if disk.isfile(rp) else ''
     if router:
         say(f'  CLAUDE.md {router.count(chr(10))} lines, {kb(len(router.encode("utf-8")))} (placement-audited itself: R26, R30)')
     else:
@@ -141,26 +197,26 @@ def main(argv):
     for a in ancestors(d, root_):
         say(f'  ancestor router {rel(os.path.join(a, "CLAUDE.md"), d)} ({kb(os.path.getsize(os.path.join(a, "CLAUDE.md")))}): '
             'loads in every session here; its weight is its own audit\'s (R30)')
-    subs = subprojects(d)
-    index = tree_index(d)
+    subs = subprojects(d, disk)
+    index = tree_index(d, disk)
 
     # What the router names
     tokens = [t for t in TOKEN.findall(router) if is_pathlike(t) or re.fullmatch(r'[a-z0-9][a-z0-9-]*', t)]
     named_files, named_specs = [], []
     for t in tokens:
         p = os.path.normpath(os.path.join(d, t))
-        if os.path.isfile(p):
+        if disk.isfile(p):
             r = rel(p, d)
             if r not in named_files:
                 named_files.append(r)
-        elif os.path.isdir(p):
+        elif disk.isdir(p):
             m = re.fullmatch(r'openspec/specs/([^/]+)/?', rel(p, d) + ('/' if t.endswith('/') else ''))
-            if m and os.path.isfile(os.path.join(p, 'spec.md')):  # a spec named by its directory
+            if m and disk.isfile(os.path.join(p, 'spec.md')):  # a spec named by its directory
                 s = f'openspec/specs/{m.group(1)}/spec.md'
                 if s not in named_specs:
                     named_specs.append(s)
             continue
-        elif re.fullmatch(r'[a-z0-9][a-z0-9-]*', t) and os.path.isfile(os.path.join(d, 'openspec', 'specs', t, 'spec.md')):
+        elif re.fullmatch(r'[a-z0-9][a-z0-9-]*', t) and disk.isfile(os.path.join(d, 'openspec', 'specs', t, 'spec.md')):
             s = f'openspec/specs/{t}/spec.md'
             if s not in named_specs:
                 named_specs.append(s)
@@ -174,7 +230,7 @@ def main(argv):
     say('in scope (R12)')
     reference = []
     for f in CANON + ['RELEASING.md']:
-        if os.path.isfile(os.path.join(d, f)):
+        if disk.isfile(os.path.join(d, f)):
             reference.append(f)
             how = 'named by the router' if f in named_files else 'present, not named by the router'
             say(f'  {f:16} {kb(os.path.getsize(os.path.join(d, f))):>9}   {how}')
@@ -203,8 +259,8 @@ def main(argv):
     for f in reference:
         stem = f[:-3]
         sd = os.path.join(d, stem)
-        if os.path.isdir(sd):
-            ps = sorted(x for x in os.listdir(sd) if x.endswith('.md'))
+        if disk.isdir(sd):
+            ps = [x for x in disk.listing(sd) if x.endswith('.md')]
             parts[f] = [f'{stem}/{x}' for x in ps]
             stale = split_check(os.path.join(d, f))
             say(f'  {stem}/: {len(ps)} parts of the split {f}, each the index\'s tier and charter -> R12'
@@ -216,32 +272,34 @@ def main(argv):
 
     say('')
     say('out of scope')
-    journal = [j for j in JOURNAL if os.path.isfile(os.path.join(d, j))]
+    journal = [j for j in JOURNAL if disk.isfile(os.path.join(d, j))]
     docs = os.path.join(d, 'docs')
     records = []
-    if os.path.isdir(docs):
-        records = [f'docs/{x}' for x in sorted(os.listdir(docs)) if x.endswith('.md') and os.path.isfile(os.path.join(docs, x))
+    if disk.isdir(docs):
+        records = [f'docs/{x}' for x in disk.listing(docs) if x.endswith('.md') and disk.isfile(os.path.join(docs, x))
                    and f'docs/{x}' not in routed_dated]
-    rolled = [j[:-3] + '/' for j in JOURNAL if os.path.isdir(os.path.join(d, j[:-3]))]
+    rolled = [j[:-3] + '/' for j in JOURNAL if disk.isdir(os.path.join(d, j[:-3]))]
     if journal or records or rolled:
         say(f'  journal, never currency-audited: {", ".join(journal + rolled)}'
-            + (f'{"; " if journal or rolled else ""}docs/ ({len(records)} unrouted dated records)' if os.path.isdir(docs) else '')
+            + (f'{"; " if journal or rolled else ""}docs/ ({len(records)} unrouted dated records)' if disk.isdir(docs) else '')
             + ' -> R14')
-    arch = [a + '/' for a in ARCHIVES if os.path.isdir(os.path.join(d, a))]
+    arch = [a + '/' for a in ARCHIVES if disk.isdir(os.path.join(d, a))]
     if arch:
         say(f'  archives: {", ".join(arch)} -> R14')
-    excl = [x + '/' for x in EXCLUDED if os.path.isdir(os.path.join(d, x))]
+    excl = [x + '/' for x in EXCLUDED if disk.isdir(os.path.join(d, x))]
     if excl:
         say(f'  excluded trees present: {", ".join(excl)} (unrouted content; a router-named leaf is in) -> R13')
     specs_dir = os.path.join(d, 'openspec', 'specs')
-    if os.path.isdir(specs_dir):
-        unnamed = [f'openspec/specs/{x}/spec.md' for x in sorted(os.listdir(specs_dir))
-                   if os.path.isfile(os.path.join(specs_dir, x, 'spec.md')) and f'openspec/specs/{x}/spec.md' not in named_specs]
+    if disk.isdir(specs_dir):
+        unnamed = [f'openspec/specs/{x}/spec.md' for x in disk.listing(specs_dir)
+                   if disk.isfile(os.path.join(specs_dir, x, 'spec.md')) and f'openspec/specs/{x}/spec.md' not in named_specs]
         if unnamed:
             say(f'  specs the router does not name: {", ".join(unnamed)} -> R13 (out)')
     for s in subs:
-        why = 'own CLAUDE.md' if os.path.isfile(os.path.join(s, 'CLAUDE.md')) else 'own .git'
+        why = 'own CLAUDE.md' if disk.isfile(os.path.join(s, 'CLAUDE.md')) else 'own .git'
         say(f'  sub-project {rel(s, d)}/ ({why}): flag-and-skip, its own audit -> R16')
+    if skip:
+        say(f'  skipped by --skip: {len(skip)} director{"y" if len(skip) == 1 else "ies"}, never listed or opened')
     if len(out) and out[-1] == 'out of scope':
         say('  nothing beyond the defaults')
 
@@ -254,7 +312,7 @@ def main(argv):
             if not is_pathlike(t):
                 continue
             p = os.path.normpath(os.path.join(d, t))
-            r = rel(p, d) if os.path.isfile(p) else None
+            r = rel(p, d) if disk.isfile(p) else None
             if r and (r.startswith('docs/') and r not in routed_dated or re.match(r'openspec/changes/archive/.*/design\.md$', r)):
                 n, _ = line_of(text, t)
                 cold.append((r, f'{f}:{n}'))
@@ -274,7 +332,7 @@ def main(argv):
     say('')
     say('structure')
     rm = os.path.join(d, 'ROADMAP.md')
-    if os.path.isfile(rm):
+    if disk.isfile(rm):
         t = read(rm)
         for m in re.finditer(r'^## +(.*?)\s*$', t, re.M):
             if 'shipped' in m.group(1).lower() or 'history' in m.group(1).lower():
@@ -299,6 +357,12 @@ def main(argv):
     resolved = 0
     anc = ancestors(d, root_)
     sibling_index = None
+    into_skipped = 0
+
+    def leads_into_skipped(path, base):
+        """A citation into a --skip directory, written from its own doc, from here or from an ancestor router."""
+        return any(disk.skipped(os.path.join(b, path)) for b in [base, d] + (anc or [os.path.dirname(d)]))
+
     found = []  # (file, line, token, occurrences, elsewhere, near): printed after the conventions are known
     for f in scope_docs:
         text = read(os.path.join(d, f))
@@ -313,9 +377,12 @@ def main(argv):
             seen[t] = 1
             cands = [os.path.normpath(os.path.join(base, t)), os.path.normpath(os.path.join(d, t))]
             name = os.path.basename(t.rstrip('/')) + ('/' if t.endswith('/') else '')
-            if any(os.path.exists(c) for c in cands) or ('/' not in t.rstrip('/') and name in index):
+            if any(disk.exists(c) for c in cands) or ('/' not in t.rstrip('/') and name in index):
                 resolved += 1
                 seen[t] = 0
+                continue
+            if leads_into_skipped(t, base):
+                into_skipped += 1
                 continue
             n, _ = line_of(text, t)
             elsewhere = [p for p in index.get(name, []) if p != t]
@@ -324,7 +391,7 @@ def main(argv):
             above = anc[0] if anc else (None if at_root else os.path.dirname(d))
             if not elsewhere and above:  # a sibling's file: under the nearest ancestor router, or beside this repository
                 if sibling_index is None:
-                    sibling_index = tree_index(above, depth=3)
+                    sibling_index = tree_index(above, disk, depth=3)
                 near = [rel(os.path.join(above, p), d) for p in sibling_index.get(name, [])]
             found.append((f, n, t, seen, elsewhere, near))
         for m in SECTION.finditer(text):
@@ -338,12 +405,15 @@ def main(argv):
                 targets = [os.path.join(d, doc)] + [os.path.join(d, p) for p in parts.get(doc, [])]
                 if doc == 'CLAUDE.md':
                     targets += [os.path.join(a, 'CLAUDE.md') for a in anc]
-            hit = next((tg for tg in targets if os.path.isfile(tg) and heading_in(read(tg), heading)), None)
+            hit = next((tg for tg in targets if disk.isfile(tg) and heading_in(read(tg), heading)), None)
             if hit:
                 resolved += 1
                 continue
+            if leads_into_skipped(doc, base):
+                into_skipped += 1
+                continue
             n, _ = line_of(text, m.group(0))
-            where = ', '.join(rel(tg, d) for tg in targets if os.path.isfile(tg)) or f'{doc} (absent)'
+            where = ', '.join(rel(tg, d) for tg in targets if disk.isfile(tg)) or f'{doc} (absent)'
             say(f'  {f}:{n} "{doc} § {heading}": no such heading in {where} -> R19')
     # A convention: three or more paths that resolve under one directory are written relative to it.
     prefixes = {}
@@ -376,6 +446,8 @@ def main(argv):
     if len(out) == n0:
         say('  none')
     say(f'  ({resolved} paths and section citations resolve)')
+    if skip:
+        say(f'  citations into a skipped directory: {into_skipped}, not checked')
 
     # The lens
     if lens:

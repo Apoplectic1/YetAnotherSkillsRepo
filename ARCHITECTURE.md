@@ -12,7 +12,9 @@ design doc: `docs/docs-architecture-design.md`.
   report read back after it), deployed with it; `docs-architecture-audit/` carries
   `chain_budget.py` (the always-on chain, R30) and `scope.py` (the scope step: what is in
   and out with its rule, the chain row, the structural findings, the cross-reference seed,
-  the release-close lens; it runs `chain_budget.py` beside it and the setup skill's
+  the release-close lens; it looks for an unresolved path in the sibling repositories, and
+  `--skip <dir>` keeps every walk, citation and link of it out of a directory that is off
+  limits; it runs `chain_budget.py` beside it and the setup skill's
   `split_doc.py --check`), and `docs-architecture-setup/` carries
   `split_doc.py` (the reference-doc split, T5: the parts, the index with a written line per
   part, `--reindex`, and `--check`, the stale-index test) and `survey.py` (the survey step:

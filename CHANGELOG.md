@@ -5,6 +5,30 @@ first, append-only. Moved here from ROADMAP's Recently shipped on 2026-10-12 (SE
 the release-close audit of that day); ROADMAP keeps a five-line digest. A dated citation
 resolves by grep over this file and, once it rolls past its budget, `CHANGELOG/` (T1).
 
+- 2026-12-29: **The scope step can be kept out of a directory** (change
+  `audit-scope-skips-directories`; one sentence of skill text). Asked for by a consumer tree that
+  holds a retired repository no session may list, search or read: `scope.py`, run from a sibling,
+  walked it and named a file of it.
+
+  `scope.py --skip <dir>`, repeatable:
+  - Nothing at or beneath the directory is listed or opened, wherever it lies. Three routes led
+    there, one of them reported: the sibling index; a router or a section citation naming a file
+    there, which was opened; a launch from the umbrella, which walked it as a sub-project. A link
+    or junction leading there is held to the same test.
+  - The report counts the directories skipped and the citations into them, and does not name them.
+    A citation into one is no longer listed as missing from the tree.
+  - A value that is not a directory, or that holds the launch directory, is refused before anything
+    is listed. So is any argument the script does not know: they were ignored, so a mistyped
+    `--skip` would have walked the directory in silence. `--help` prints to stdout and exits 0.
+
+  The audit skill's step 1 says when to pass it. `survey.py`, which walks only beneath its launch
+  directory, has no such option.
+
+  Checked: `harness/scope-fixture/check_scope.py`, new, runs the three byte-exact fixtures and 20
+  cases judged by a log of what the process listed and opened (19 of them fail on the script
+  before; the other shows the log sees the leak). Without the option the output on a copy of this
+  repository is the same byte for byte. GREEN 2 of 2 on the sentence, from a sibling and from the
+  umbrella (the change's design, D7).
 - 2026-12-29: **A rollover keeps the order, the budget and the index it finds; the check asks
   for a split only while one is owed** (change `rollover-and-check-field-fixes`; three clauses of
   skill text describe the scripts, no guidance changed). Found by seven field sweeps of that day

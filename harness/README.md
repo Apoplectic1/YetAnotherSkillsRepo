@@ -116,7 +116,10 @@ must never be audited, graduated, or edited as if they were this repo's docs.
 - `scope-fixture/` (2026-10-12, `audit-tools-first`): `scope.py`'s expected output on
   baselined copies of the base TidePool, the `audit-scope` variant from `PulseMonitor/`
   (`--root` the copy's root, so the ancestor router is found) and the `fat-chain` root,
-  byte-exact.
+  byte-exact. Since 2026-12-29 (`audit-scope-skips-directories`) `check_scope.py` runs the
+  three and the `--skip` cases on umbrellas it builds in scratch (a launch repository, a
+  retired sibling, an open one), each judged by the report and by a log of every directory
+  listed and file opened, child processes included. A script-level check, no subagent run.
 - `sweep-fixture/` (2026-10-12, `maintain-tools-first`): `sweep.py`'s expected output in the
   sources mode on copies of the base TidePool, `big-journal` and `fat-arch` (the variant's
   two NOTEBOOK entries inserted above the base's, without the append file's own heading

@@ -78,7 +78,14 @@ baselined copies (the harness recipe) of the base TidePool, the reefstack root a
 The audit skill's `scope.py`, run the same way on baselined copies of the base TidePool, the
 reefstack `audit-scope` variant from `PulseMonitor/` (`--root` the copy's root) and the
 `fat-chain` root, must print `harness/scope-fixture/<name>.expected.txt` byte for byte
-(2026-10-12, `audit-tools-first`). The maintain skill's `sweep.py` must print
+(2026-10-12, `audit-tools-first`). `python harness/scope-fixture/check_scope.py [<scratch dir>]
+[--skills <skills dir>]` runs those three and the `--skip` cases (2026-12-29,
+`audit-scope-skips-directories`): a skipped directory beside, beneath or linked into the launch
+directory is neither listed nor opened nor named, the citations into one are counted, and a
+`--skip` that cannot be honored or an unknown argument is refused with nothing listed. What the
+script touched is read from an audit hook's log, never from its report, and the first case, with
+no `--skip`, must find the retired sibling in that log. Never run `scope.py` in place on a
+repository under a tree that holds an off-limits directory to compare versions: copy it to scratch. The maintain skill's `sweep.py` must print
 `harness/sweep-fixture/<name>.expected.txt` byte for byte: the sources mode on copies of the
 base TidePool and the `big-journal` and `fat-arch` variants, and `--check` on the three
 crafted report fixtures there (`checked/`, `unchecked/`, `empty/`) run as the project
